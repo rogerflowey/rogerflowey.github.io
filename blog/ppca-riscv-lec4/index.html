@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="zh-Hans" data-base="../..">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PPCA RISC-V 讲义 04：Tomasulo 算法 — Yuetian Wang</title>
+  <meta name="description" content="用保留站、寄存器状态表、CDB 广播、ROB 与 LSQ 解耦取指与执行顺序，统一处理乱序执行、投机撤销与寄存器重命名。" />
+  <meta name="author" content="Yuetian Wang" />
+  <link rel="canonical" href="https://rogerflowey.github.io/blog/ppca-riscv-lec4/" />
+  <link rel="icon" type="image/svg+xml" href="../../favicon.svg" />
+  <link rel="alternate" type="application/atom+xml" title="Yuetian Wang — Blog &amp; Notes" href="../../feed.xml" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="PPCA RISC-V 讲义 04：Tomasulo 算法 — Yuetian Wang" />
+  <meta property="og:description" content="用保留站、寄存器状态表、CDB 广播、ROB 与 LSQ 解耦取指与执行顺序，统一处理乱序执行、投机撤销与寄存器重命名。" />
+  <meta property="og:url" content="https://rogerflowey.github.io/blog/ppca-riscv-lec4/" />
+
+  <link rel="stylesheet" href="../../assets/styles.css" />
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("theme");
+        if (saved === "light" || saved === "dark" || saved === "phosphor") {
+          document.documentElement.setAttribute("data-theme", saved);
+        }
+      } catch (e) {}
+    })();
+  </script>
+  
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true">YW</span>
+        <span>Yuetian Wang</span>
+      </a>
+      <div class="nav-right">
+        <nav aria-label="Primary">
+          <ul class="nav-links">
+            <li><a href="../../">Home</a></li><li><a href="../../projects/">Research &amp; Projects</a></li><li><a href="../../blog/" aria-current="page" class="active">Blog &amp; Notes</a></li><li><a href="../../vault/">Vault<span class="nav-vault-dot" data-vault-nav-dot aria-hidden="true"></span></a></li>
+          </ul>
+        </nav>
+        <button
+          type="button"
+          class="theme-toggle"
+          id="theme-toggle"
+          aria-label="Toggle color theme"
+          title="Toggle color theme"
+        >
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" /></svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="5" /><line x1="12" y1="1" x2="12" y2="3" /><line x1="12" y1="21" x2="12" y2="23" /><line x1="4.22" y1="4.22" x2="5.64" y2="5.64" /><line x1="18.36" y1="18.36" x2="19.78" y2="19.78" /><line x1="1" y1="12" x2="3" y2="12" /><line x1="21" y1="12" x2="23" y2="12" /><line x1="4.22" y1="19.78" x2="5.64" y2="18.36" /><line x1="18.36" y1="5.64" x2="19.78" y2="4.22" /></svg>
+          <svg class="icon-terminal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5" /><line x1="12" y1="19" x2="20" y2="19" /></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top" class="container container-wide">
+    
+    <div class="article-shell has-toc">
+      <article class="article-main" lang="zh-Hans">
+        <div class="article-back">
+          <a href="../../blog/">&larr; Back to Blog &amp; Notes</a>
+        </div>
+
+        <header class="article-header">
+          <div class="article-meta-row">
+            <span class="mini-badge">Lecture Notes</span>
+            <time datetime="2026-07-28">Jul 28, 2026</time>
+            <span>&middot;</span>
+            <span>11 min read</span>
+          </div>
+          <h1>PPCA RISC-V 讲义 04：Tomasulo 算法</h1>
+          <p class="article-summary">用保留站、寄存器状态表、CDB 广播、ROB 与 LSQ 解耦取指与执行顺序，统一处理乱序执行、投机撤销与寄存器重命名。</p>
+          <div class="article-actions">
+            <a class="link-pill link-pill-accent" href="../../assets/notes/ppca-riscv-lec4.pdf" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" y1="15" x2="12" y2="3" /></svg><span>Download Slides (PDF)</span></a>
+            <ul class="tag-row inline-tags"><li>RISC-V</li><li>Tomasulo</li><li>Out-of-Order</li><li>PPCA</li></ul>
+          </div>
+        </header>
+
+        <details class="toc-mobile">
+                <summary>On this page (15 sections)</summary>
+                <ul class="toc-list"><li class="toc-level-2"><a href="#40-两类冒险两套机制">4.0 两类冒险,两套机制</a></li><li class="toc-level-2"><a href="#a-乱序执行">A. 乱序执行</a></li><li class="toc-level-3"><a href="#41-保留站">4.1 保留站</a></li><li class="toc-level-3"><a href="#42-寄存器状态表与-cdb">4.2 寄存器状态表与 CDB</a></li><li class="toc-level-3"><a href="#43-waw-冒险">4.3 WAW 冒险</a></li><li class="toc-level-3"><a href="#44-rob乱序侧">4.4 ROB(乱序侧)</a></li><li class="toc-level-2"><a href="#b-投机执行">B. 投机执行</a></li><li class="toc-level-3"><a href="#45-分支预测">4.5 分支预测</a></li><li class="toc-level-3"><a href="#46-投机执行与撤销">4.6 投机执行与撤销</a></li><li class="toc-level-3"><a href="#47-rob投机侧">4.7 ROB(投机侧)</a></li><li class="toc-level-2"><a href="#c-统一结构">C. 统一结构</a></li><li class="toc-level-3"><a href="#48-rob-与-lsq-的分工">4.8 ROB 与 LSQ 的分工</a></li><li class="toc-level-2"><a href="#d-重命名">D. 重命名</a></li><li class="toc-level-3"><a href="#49-标签机制就是重命名">4.9 标签机制就是重命名</a></li><li class="toc-level-3"><a href="#410-一条指令的完整生命周期">4.10 一条指令的完整生命周期</a></li></ul>
+              </details>
+
+        <div class="prose">
+          <h2 id="40-两类冒险两套机制"><a class="heading-anchor" href="#40-两类冒险两套机制" aria-label="Link to section">#</a>4.0 两类冒险,两套机制</h2>
+<p>顺序流水线在 3.4 里暴露的问题是:一条指令因为数据没到位而暂停时,后面完全无关的指令也被迫停在原地。Tomasulo 算法要解决的正是这一点——让指令的执行顺序和取指顺序脱钩。</p>
+<p>两类冒险对应两套机制:RAW(数据冒险)的问题是操作数产生时间晚于消费时间,用乱序执行处理,允许后面无依赖的指令先算;控制冒险的问题是分支结果产生时间晚于取指时间,用投机执行处理,先按预测路径往下走,错了再撤销。这两套机制表面上解决不同问题,但在实现上共用同一个结构——ROB(Reorder Buffer)。乱序执行需要 ROB 来保证写回顺序不乱,投机执行需要 ROB 来保证错误路径可以撤销。</p>
+<h2 id="a-乱序执行"><a class="heading-anchor" href="#a-乱序执行" aria-label="Link to section">#</a>A. 乱序执行</h2>
+<h3 id="41-保留站"><a class="heading-anchor" href="#41-保留站" aria-label="Link to section">#</a>4.1 保留站</h3>
+<p>保留站(Reservation Station, RS)是&quot;等待执行&quot;的指令暂存区,每个功能单元前面挂若干个 RS。每个 RS 要记住:要做什么运算,两个操作数的值(如果已经就绪),两个操作数的产生者标签(如果还没就绪),以及结果最终要交给谁。</p>
+<p>判据很简单:两个操作数的标签都清空了,说明数据齐了,可以执行。只要还有一个是标签,就说明还在等某个功能单元把结果广播出来。</p>
+<pre class="code-block" data-lang="text"><code>I1: div  x5,  x6,  x7     # 除法,耗时长
+I2: add  x8,  x5,  x9     # 依赖 I1 的结果 x5
+I3: add  x5,  x10, x11    # 又写 x5,但操作数早就绪</code></pre>
+<p>I2 的第一个操作数要等 I1(假设分到 RS1)算完才能填上,I3 虽然目的寄存器也是 x5,但它的操作数 x10、x11 跟 I1、I2 完全无关,可以立刻执行,不用管自己排在 I1 后面。这正是乱序执行的核心:一条指令能不能执行,只取决于它自己的操作数是否就绪,和它在程序里排第几没关系。</p>
+<h3 id="42-寄存器状态表与-cdb"><a class="heading-anchor" href="#42-寄存器状态表与-cdb" aria-label="Link to section">#</a>4.2 寄存器状态表与 CDB</h3>
+<p>保留站解决了&quot;某条指令等谁&quot;,但还需要一张表记录&quot;每个寄存器目前该等谁&quot;。指令发布(Issue)时不去读寄存器堆的值,而是先查这张表:如果没人正在写这个寄存器,直接把寄存器堆的值抄进 RS;如果有人正在写,就把那个&quot;生产者标签&quot;抄进去,同时把自己的标签写进这张表,告诉后面的指令&quot;以后谁要这个寄存器,来找我&quot;。</p>
+<p>接上例,I3 发布时会把状态表里 x5 的生产者标签从 I1 改写成 I3——这个动作本身没问题,它正确反映了&quot;最新一次写 x5 的是 I3&quot;。但 I2 在 I3 发布之前就已经把自己的等待对象锁定成了 I1,这个绑定是发布那一刻拷贝进 RS 的,不会因为状态表后来被覆盖而改变。</p>
+<p>结果算完后,通过 CDB(Common Data Bus)广播出去,广播的内容是&quot;哪个标签算出了什么值&quot;。所有正在等这个标签的 RS 和状态表条目,收到广播就把等待清空、填上值。这里的匹配靠的是标签,不是寄存器号——状态表里的条目如果已经被后面的指令覆盖成了别的标签,广播就不会碰它,因为标签已经不对应了。</p>
+<h3 id="43-waw-冒险"><a class="heading-anchor" href="#43-waw-冒险" aria-label="Link to section">#</a>4.3 WAW 冒险</h3>
+<p>继续上面的例子。假设 div 执行慢,两条 add 执行快。如果规则是&quot;广播结果就直接写寄存器堆&quot;,完成顺序会变成:I3 先写,I1 后写。但程序顺序里 I3 排在 I1 后面,x5 的最终值应该是 I3 的结果,现在却被 I1 的迟到结果覆盖了。这就是 WAW(Write-After-Write)冒险:两条指令写同一个寄存器,执行完成的先后顺序和程序顺序不一致,导致最终值出错。</p>
+<p>问题的根源在于:一旦某条指令算完就立刻更新寄存器堆,&quot;完成计算的时刻&quot;和&quot;这次写是否应该生效&quot;就绑在了一起。要解决它,必须把这两个时刻分开:先记录&quot;我算完了、结果是什么&quot;,但先别真的写进寄存器堆,等确认轮到我按程序顺序生效时,再写。</p>
+<h3 id="44-rob乱序侧"><a class="heading-anchor" href="#44-rob乱序侧" aria-label="Link to section">#</a>4.4 ROB(乱序侧)</h3>
+<p>ROB 是一个按发布顺序排队的循环队列,每个条目记录这条指令要写什么、算出来的结果是什么、结果是否已经就绪。规则很硬:只有队首的条目才允许提交,提交这一刻才真正更新寄存器堆,不管队首后面哪些条目早就算完了。</p>
+<p>回到 I1(div)、I2、I3(add)的例子:即使 I3 比 I1 先算完,I3 的提交也必须等到 I1、I2 都提交完、轮到它做队首才发生。这样一来,x5 先被 I1 的结果覆盖,再被 I3 的结果覆盖,顺序和程序顺序完全一致——WAW 冒险被&quot;顺序提交&quot;这一条规则消除了。I2 依赖 I1 的这件事完全没受影响,它在发布时就已经锁定了等待对象,这个绑定不会因为提交顺序而改变。RAW 和 WAW 是两条独立的路径,一个靠标签广播解决,一个靠顺序提交解决。</p>
+<h2 id="b-投机执行"><a class="heading-anchor" href="#b-投机执行" aria-label="Link to section">#</a>B. 投机执行</h2>
+<h3 id="45-分支预测"><a class="heading-anchor" href="#45-分支预测" aria-label="Link to section">#</a>4.5 分支预测</h3>
+<p>分支预测是&quot;分支比较结果还没算出来时,先猜一个方向和目标地址,让取指不要停下来&quot;。最简单的策略是&quot;预测不跳转&quot;。</p>
+<pre class="code-block" data-lang="text"><code>0x100: beq  x5, x6, 16      # 若 x5==x6 则跳到 0x114
+0x104: add  x7, x8, x9      # 顺序下一条(预测路径)
+0x108: sub  x10, x11, x12   # 预测路径继续
+0x114: addi x13, x14, 1     # 分支若真跳转,应执行这条</code></pre>
+<p>预测&quot;不跳转&quot;意味着取指机会毫不犹豫地继续拿 0x104、0x108,不去等 beq 算出结果。</p>
+<h3 id="46-投机执行与撤销"><a class="heading-anchor" href="#46-投机执行与撤销" aria-label="Link to section">#</a>4.6 投机执行与撤销</h3>
+<p>按预测路径继续取指、译码、发布、执行,就是投机执行。关键约束是:这些指令的结果只写进 ROB,不写进寄存器堆或内存,因为它们所在的路径可能是错的。</p>
+<p>这条约束存在的原因,和 4.3 的 WAW 是同一类问题。如果没有这条约束,add 一算完就直接把 x7 写进寄存器堆,而 beq 随后才发现应该跳转,x7 就已经被一条本不该存在的指令污染了,而且无法撤销。解法也一样:执行完成只更新 ROB 里的私有记录,架构状态更新推迟到确认这条指令真的该存在的那一刻。</p>
+<h3 id="47-rob投机侧"><a class="heading-anchor" href="#47-rob投机侧" aria-label="Link to section">#</a>4.7 ROB(投机侧)</h3>
+<p>ROB 的规则再加一条:分支预测错误确认后,清空 ROB 中该分支之后的所有条目,以及这些条目占用的保留站/LSQ 位置,PC 重新定向到正确目标。分支本身按正常规则提交,它没有目的寄存器要写,提交动作主要是确认&quot;这个分支已经解决,后面的路径不会再变了&quot;。</p>
+<p>因为投机路径上的指令从未真正写过寄存器堆或内存,这次撤销不会留下任何痕迹。如果一个分支还没解决,它的预测路径上又出现了第二个分支,情况会变得复杂一些——ROB 需要某种方式区分&quot;哪些条目属于哪个分支的投机路径&quot;,这是实现时会真正碰到的问题。</p>
+<h2 id="c-统一结构"><a class="heading-anchor" href="#c-统一结构" aria-label="Link to section">#</a>C. 统一结构</h2>
+<h3 id="48-rob-与-lsq-的分工"><a class="heading-anchor" href="#48-rob-与-lsq-的分工" aria-label="Link to section">#</a>4.8 ROB 与 LSQ 的分工</h3>
+<p>把乱序侧和投机侧的需求合起来看,ROB 做的其实是同一件事:把&quot;结果算出来&quot;和&quot;结果生效&quot;这两个时刻分开,靠严格的顺序提交,同时收拾 WAW 和分支预测错误这两类问题。</p>
+<p>load/store 不能简单套用寄存器的 RAW/WAW 规则,因为内存地址是运行时算出来的,两条访存指令是否真的冲突要等地址都算出来才知道。LSQ(Load/Store Queue)专门管这件事:store 的地址和数据算好就可以了,但真正写内存的动作要延迟到提交;load 则要看程序顺序中所有更早的 store 地址是否已经确定、是否和自己冲突。</p>
+<pre class="code-block" data-lang="text"><code>I1: sw x5, 0(x6)     # 假设地址是 0x200
+I2: lw x7, 0(x8)     # 假设地址也是 0x200</code></pre>
+<p>I2 的地址如果和 I1 冲突,硬件可以等 I1 真正写完内存后再读,也可以在确认 I1 的数据已经算好之后直接转发给 I2(store-to-load forwarding),省掉等待。但这一切的前提是 I1 的地址已经确定——如果 I1 的地址此刻还没算出来,I2 就没有依据判断自己是否安全,乱序执行在内存访问上的这道防线,靠的正是&quot;地址不确定就不能贸然认为无冲突&quot;这一条底线。</p>
+<h2 id="d-重命名"><a class="heading-anchor" href="#d-重命名" aria-label="Link to section">#</a>D. 重命名</h2>
+<h3 id="49-标签机制就是重命名"><a class="heading-anchor" href="#49-标签机制就是重命名" aria-label="Link to section">#</a>4.9 标签机制就是重命名</h3>
+<p>Tomasulo 里没有专门叫&quot;重命名&quot;的硬件模块,但标签机制本身就是寄存器重命名——它把&quot;逻辑寄存器 x5&quot;和&quot;这次写 x5 的具体那条指令&quot;绑在一起,用标签而不是寄存器号来传递依赖。</p>
+<p>4.2 里 I2 锁定 I1、不受 I3 后续覆盖影响的现象,本质就是重命名的效果:两次写 x5 被区分成了两个独立的标签,谁读到哪个标签,在发布那一刻就已经固定,这就是重命名消除 WAW 的方式。</p>
+<p>同样的机制也悄悄消除了 WAR:</p>
+<pre class="code-block" data-lang="text"><code>I1: add x5, x6, x7     # 要读旧的 x6、x7
+I2: sub x6, x8, x9     # 要写 x6</code></pre>
+<p>I1 发布时已经把 x6、x7 的值提前抄进了自己的操作数字段,之后 I2 无论多早写完,都动不了 I1 已经拿到手的这份拷贝。WAR 冒险因此在 Tomasulo 里天然不存在,这是&quot;提前把操作数值搬进保留站&quot;这个设计带来的副产品。</p>
+<h3 id="410-一条指令的完整生命周期"><a class="heading-anchor" href="#410-一条指令的完整生命周期" aria-label="Link to section">#</a>4.10 一条指令的完整生命周期</h3>
+<p>把前面拆开讲的机制串起来,一条指令在 Tomasulo 里要经过四个阶段:发布(Issue)、执行(Execute)、写回(Write Result)、提交(Commit)。用一条具体指令走一遍,能看清各个结构分别在哪个阶段起作用。</p>
+<pre class="code-block" data-lang="text"><code>I1: div x5, x6, x7</code></pre>
+<p><strong>发布</strong>:查寄存器状态表,x6、x7 都没人在等,直接把寄存器堆里的值抄进 RS;同时在功能单元前排一个 RS 位置,在 ROB 尾部占一个条目(记录目的寄存器是 x5,结果字段暂空),把状态表里 x5 的生产者标签改写成这个 ROB 条目的标签——这一步就是 4.9 说的重命名,I1 从此有了一个独立于&quot;x5&quot;这个名字的身份。</p>
+<p><strong>执行</strong>:RS 判据满足(两个操作数都是值而不是标签),功能单元开始算除法。这一步耗时最长,但不影响后面无关指令——它们该发布、该执行照常进行,这就是乱序执行的效果。</p>
+<p><strong>写回</strong>:除法算完,结果通过 CDB 广播出去,广播内容是&quot;I1 的标签算出了这个值&quot;。所有正在等这个标签的 RS 操作数字段和状态表条目(如果还没被覆盖)收到广播就填上值;同时 ROB 里 I1 对应的条目把结果字段填好、标记为&quot;就绪&quot;。注意此刻寄存器堆里的 x5 还没变。</p>
+<p><strong>提交</strong>:等 I1 熬到 ROB 队首(前面所有指令都提交完),才真正把结果写进寄存器堆,同时释放这个 ROB 条目。如果 I1 是分支,提交动作换成&quot;确认预测正确、不需要撤销&quot;;如果 I1 是 store,提交动作换成&quot;真正写内存&quot;。</p>
+<p>四个阶段对应的正是文中四条机制各管一段:发布靠状态表完成重命名(消除 WAR/WAW 的绑定在这一刻发生),执行靠 RS 的就绪判据实现乱序,写回靠 CDB 的标签广播传递数据,提交靠 ROB 的顺序规则收尾——保证 WAW 不出错、保证投机路径可撤销、保证内存和寄存器堆看到的永远是程序顺序下的结果。</p>
+        </div>
+
+        
+      <nav class="series-nav" aria-label="Lecture series navigation">
+        <div class="series-nav-slot">
+          <a class="series-nav-link" href="../../blog/ppca-riscv-lec3/">
+                  <span class="series-nav-dir">&larr; Previous</span>
+                  <span class="series-nav-title">PPCA RISC-V 讲义 03：流水线与冒险</span>
+                </a>
+        </div>
+        <div class="series-nav-slot series-nav-right">
+          
+        </div>
+      </nav>
+      </article>
+
+      <aside class="article-toc" aria-label="Table of contents">
+              <p class="toc-title">On this page</p>
+              <ul class="toc-list"><li class="toc-level-2"><a href="#40-两类冒险两套机制">4.0 两类冒险,两套机制</a></li><li class="toc-level-2"><a href="#a-乱序执行">A. 乱序执行</a></li><li class="toc-level-3"><a href="#41-保留站">4.1 保留站</a></li><li class="toc-level-3"><a href="#42-寄存器状态表与-cdb">4.2 寄存器状态表与 CDB</a></li><li class="toc-level-3"><a href="#43-waw-冒险">4.3 WAW 冒险</a></li><li class="toc-level-3"><a href="#44-rob乱序侧">4.4 ROB(乱序侧)</a></li><li class="toc-level-2"><a href="#b-投机执行">B. 投机执行</a></li><li class="toc-level-3"><a href="#45-分支预测">4.5 分支预测</a></li><li class="toc-level-3"><a href="#46-投机执行与撤销">4.6 投机执行与撤销</a></li><li class="toc-level-3"><a href="#47-rob投机侧">4.7 ROB(投机侧)</a></li><li class="toc-level-2"><a href="#c-统一结构">C. 统一结构</a></li><li class="toc-level-3"><a href="#48-rob-与-lsq-的分工">4.8 ROB 与 LSQ 的分工</a></li><li class="toc-level-2"><a href="#d-重命名">D. 重命名</a></li><li class="toc-level-3"><a href="#49-标签机制就是重命名">4.9 标签机制就是重命名</a></li><li class="toc-level-3"><a href="#410-一条指令的完整生命周期">4.10 一条指令的完整生命周期</a></li></ul>
+            </aside>
+    </div>
+  
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-left">
+        <span>&copy; 2026 Yuetian Wang</span>
+        <span class="footer-sep" aria-hidden="true">&middot;</span>
+        <a href="../../feed.xml">Atom Feed</a>
+        <span class="footer-sep" aria-hidden="true">&middot;</span>
+        <a href="../../vault/">Flag Vault</a>
+      </div>
+      <span>Last updated December 2026</span>
+    </div>
+  </footer>
+
+  
+  <script src="../../assets/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en" data-base="../..">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Unlocked Post — Yuetian Wang</title>
+  <meta name="description" content="Client-side decrypted post from the Flag Vault of Yuetian Wang." />
+  <meta name="author" content="Yuetian Wang" />
+  <link rel="canonical" href="https://rogerflowey.github.io/blog/unlocked/" />
+  <link rel="icon" type="image/svg+xml" href="../../favicon.svg" />
+  <link rel="alternate" type="application/atom+xml" title="Yuetian Wang — Blog &amp; Notes" href="../../feed.xml" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Unlocked Post — Yuetian Wang" />
+  <meta property="og:description" content="Client-side decrypted post from the Flag Vault of Yuetian Wang." />
+  <meta property="og:url" content="https://rogerflowey.github.io/blog/unlocked/" />
+
+  <link rel="stylesheet" href="../../assets/styles.css" />
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("theme");
+        if (saved === "light" || saved === "dark" || saved === "phosphor") {
+          document.documentElement.setAttribute("data-theme", saved);
+        }
+      } catch (e) {}
+    })();
+  </script>
+  
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true">YW</span>
+        <span>Yuetian Wang</span>
+      </a>
+      <div class="nav-right">
+        <nav aria-label="Primary">
+          <ul class="nav-links">
+            <li><a href="../../">Home</a></li><li><a href="../../projects/">Research &amp; Projects</a></li><li><a href="../../blog/" aria-current="page" class="active">Blog &amp; Notes</a></li><li><a href="../../vault/">Vault<span class="nav-vault-dot" data-vault-nav-dot aria-hidden="true"></span></a></li>
+          </ul>
+        </nav>
+        <button
+          type="button"
+          class="theme-toggle"
+          id="theme-toggle"
+          aria-label="Toggle color theme"
+          title="Toggle color theme"
+        >
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" /></svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="5" /><line x1="12" y1="1" x2="12" y2="3" /><line x1="12" y1="21" x2="12" y2="23" /><line x1="4.22" y1="4.22" x2="5.64" y2="5.64" /><line x1="18.36" y1="18.36" x2="19.78" y2="19.78" /><line x1="1" y1="12" x2="3" y2="12" /><line x1="21" y1="12" x2="23" y2="12" /><line x1="4.22" y1="19.78" x2="5.64" y2="18.36" /><line x1="18.36" y1="5.64" x2="19.78" y2="4.22" /></svg>
+          <svg class="icon-terminal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5" /><line x1="12" y1="19" x2="20" y2="19" /></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top" class="container container-wide">
+    
+    <div data-unlocked-reader-root>
+      <div class="vault-card" data-unlocked-reader-locked>
+        <div class="vault-card-head">
+          <div class="vault-slot-meta">
+            <span class="vault-slot-hex">LOCKED</span>
+            <h1 class="vault-slot-label">Encrypted Post</h1>
+          </div>
+          <span class="vault-state-badge">AES-256-GCM</span>
+        </div>
+        <p class="vault-prompt-text">
+          This article lives inside the encrypted Flag Vault and has not been unlocked in this browser yet.
+        </p>
+        <div class="vault-secret-actions">
+          <a class="btn-primary btn-sm" href="../../vault/">Go to Flag Vault &rarr;</a>
+          <a class="btn-ghost btn-sm" href="../../blog/">&larr; Back to Blog &amp; Notes</a>
+        </div>
+      </div>
+
+      <div class="article-shell has-toc" data-unlocked-reader-article hidden>
+        <article class="article-main" data-reader-article-el>
+          <div class="article-back">
+            <a href="../../blog/">&larr; Back to Blog &amp; Notes</a>
+          </div>
+          <header class="article-header">
+            <div class="article-meta-row">
+              <span class="mini-badge mini-badge-success">Unlocked · Vault</span>
+              <time data-reader-date></time>
+              <span>&middot;</span>
+              <span data-reader-reading></span>
+            </div>
+            <h1 data-reader-title></h1>
+            <p class="article-summary" data-reader-summary></p>
+            <div class="article-actions">
+              <ul class="tag-row inline-tags" data-reader-tags></ul>
+            </div>
+          </header>
+
+          <details class="toc-mobile" data-reader-toc-mobile hidden>
+            <summary data-reader-toc-summary>On this page</summary>
+            <ul class="toc-list" data-reader-toc-mobile-list></ul>
+          </details>
+
+          <div class="prose" data-reader-prose></div>
+        </article>
+
+        <aside class="article-toc" aria-label="Table of contents" data-reader-toc-aside hidden>
+          <p class="toc-title">On this page</p>
+          <ul class="toc-list" data-reader-toc-desktop-list></ul>
+        </aside>
+      </div>
+    </div>
+  
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-left">
+        <span>&copy; 2026 Yuetian Wang</span>
+        <span class="footer-sep" aria-hidden="true">&middot;</span>
+        <a href="../../feed.xml">Atom Feed</a>
+        <span class="footer-sep" aria-hidden="true">&middot;</span>
+        <a href="../../vault/">Flag Vault</a>
+      </div>
+      <span>Last updated December 2026</span>
+    </div>
+  </footer>
+
+  
+  <script src="../../assets/site.js"></script>
+</body>
+</html>

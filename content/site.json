@@ -1,0 +1,272 @@
+{
+  "site": {
+    "url": "https://rogerflowey.github.io",
+    "title": "Yuetian Wang — Shanghai Jiao Tong University",
+    "shortTitle": "Yuetian Wang",
+    "description": "Academic homepage of Yuetian Wang (王越天), Computer Science undergraduate in the ACM Honors Class at Shanghai Jiao Tong University. Research across hardware & microarchitectural security, TEEs, system security, compilers, and computer architecture.",
+    "lastUpdated": "December 2026",
+    "copyrightYear": "2026"
+  },
+  "profile": {
+    "name": "Yuetian Wang",
+    "nativeName": "王越天",
+    "handle": "rogerflowey",
+    "affiliationPrefix": "Undergraduate · ACM Honors Class,",
+    "institution": "Shanghai Jiao Tong University",
+    "institutionUrl": "https://www.sjtu.edu.cn/",
+    "email": "rogerwangabc@sjtu.edu.cn",
+    "githubUrl": "https://github.com/rogerflowey",
+    "githubLabel": "github.com/rogerflowey",
+    "cvPath": "cv.pdf",
+    "location": "Shanghai, China",
+    "bio": "I am a Computer Science undergraduate in the ACM Honors Class at Shanghai Jiao Tong University (2024–Present). My research focuses on hardware and microarchitectural security, Trusted Execution Environments (TEEs), and system security—building on hands-on experience across LLVM/Clang compilers, out-of-order RISC-V processor design, Linux kernel and serverless systems, and binary exploitation.",
+    "interests": [
+      "Hardware & Microarchitectural Security",
+      "Trusted Execution Environments (TEEs)",
+      "System Security",
+      "Compilers & Program Analysis",
+      "Computer Architecture"
+    ]
+  },
+  "news": [
+    {
+      "date": "2026.12",
+      "text": "Built **Confluence**, a modular Rust core for end-to-end encrypted multi-hop connectivity, and revamped this homepage with Blog, Lecture Notes, and an interactive [Flag Vault](vault/)."
+    },
+    {
+      "date": "2026.11",
+      "text": "Finished the out-of-order `io_uring` + C++20 coroutines B+ tree engine (**async-bpt**), reaching 8.27× speedup under `O_DIRECT`."
+    },
+    {
+      "date": "2026.09",
+      "text": "Started as Teaching Assistant for **Computer Architecture (RISC-V CPU 2026)** at SJTU; began exploring gravity-aligned VLA canonicalization (**PLUMB**)."
+    },
+    {
+      "date": "2026.07",
+      "text": "Joined Prof. Guoxing Chen's group at SJTU as an undergraduate research intern working on **ENCBound** (cryptographic pointer capabilities for Intel SGX). Published [4 PPCA RISC-V lecture notes](blog/#lecture-notes) as Summer 2026 TA."
+    },
+    {
+      "date": "2026.06",
+      "text": "Started **MeasuredIdle**, a `cgroup v2` serverless warm-memory accounting policy in OpenWhisk evaluated on CloudLab."
+    },
+    {
+      "date": "2026.03",
+      "text": "Served as Teaching Assistant for **Data Structures (C++)**; built **COSMOS** (`sched_ext` serverless scheduler) and **RT-Effect** (LLVM 22 real-time effect analyzer)."
+    },
+    {
+      "date": "2025.11",
+      "text": "Won **1st Place in the Pwn Category** and 4th Place Overall (*Exploration Award*) at **SJTU × ZJUCTF 2025**."
+    }
+  ],
+  "education": [
+    {
+      "school": "Shanghai Jiao Tong University",
+      "date": "Sep. 2024 – Present",
+      "degree": "B.S. in Computer Science, ACM Honors Class (Expected Jun. 2028)",
+      "coursework": "Computer Architecture (100/100), Operating Systems Project (100/100), Advanced Compiler Design (100/100), Programming Practice / PPCA (100/100), Large Language Models (97/100), Compiler Design (96/100)."
+    }
+  ],
+  "research": [
+    {
+      "id": "encbound",
+      "title": "ENCBound: Cryptographic Pointer Capabilities for Intel SGX",
+      "date": "Jul. 2026 – Present",
+      "meta": "Undergraduate Research Intern, Shanghai Jiao Tong University · Advisor: Prof. Guoxing Chen",
+      "featured": true,
+      "categories": ["security", "compilers"],
+      "bullets": [
+        "Audited 58 Intel SGX repositories and TEE CVEs; coupled 3-domain memory partitioning with 64-bit tagged pointers carrying slot geometry and a 27-bit keyed MAC (AES-CMAC / SipHash) for zero-load in-register checks and 64-bit host compatibility.",
+        "Built an LLVM 21 instrumentation pass and SGX runtime (slot-aligned allocators, static elision, check reuse, inline guards, and loop versioning), cutting 30-kernel PolyBench/C overhead from 34.56× to 1.533× geomean on SGX1 hardware.",
+        "Achieved 100% containment with 0% false positives on 129 NIST Juliet test cases and halted all evaluated spatial attacks across 13 SGX applications (1.245× median overhead across 57 settings)."
+      ],
+      "tags": ["C/C++", "LLVM 21", "Intel SGX SDK", "TEE Security"]
+    },
+    {
+      "id": "measuredidle",
+      "title": "MeasuredIdle: Serverless Warm-Memory Accounting in OpenWhisk",
+      "date": "Jun. – Oct. 2026",
+      "meta": "Research Project, Serverless Systems",
+      "featured": true,
+      "categories": ["systems"],
+      "bullets": [
+        "Built a `cgroup v2` warm-memory accounting policy in OpenWhisk decoupling active execution memory limits from paused container retention, with destruction-aware anti-OOM tracking and futile-eviction guards.",
+        "Evaluated on 245-function Azure and SeBS trace replays on CloudLab, achieving 0 OOMs and a 4.80% cold-start rate."
+      ],
+      "tags": ["Scala", "OpenWhisk", "cgroup v2", "Docker", "CloudLab"]
+    },
+    {
+      "id": "plumb",
+      "title": "PLUMB: Policy Learning in an Upright Moving Basis",
+      "date": "Fall 2026",
+      "meta": "Research Project, Embodied AI",
+      "featured": false,
+      "categories": ["ml"],
+      "bullets": [
+        "Designed zero-parameter gravity-aligned SE(2) × ℝ_z canonicalization for 6-DoF actions and proprioception via a singularity-free Swing-Twist horizontal basis for generalist VLA manipulation.",
+        "Improved RoboTwin 2.0 Hard success rate by +5.06 pp over EEF-local baselines across 567k verified closed-loop rollouts on RoboTwin 2.0 and LIBERO / LIBERO-Plus."
+      ],
+      "tags": ["Python", "PyTorch", "Embodied AI", "VLA"]
+    },
+    {
+      "id": "cosmos",
+      "title": "COSMOS — Invocation-Aware CPU Co-Scheduler for Serverless",
+      "date": "Spring 2026",
+      "meta": "Course Research Project, Operating Systems",
+      "featured": false,
+      "categories": ["systems"],
+      "bullets": [
+        "Built a serverless CPU scheduler on Linux `sched_ext` with a Rust userspace controller and BPF dispatcher to reduce tail latency and SLO violations through invocation-aware co-scheduling.",
+        "On a 48-core CloudLab node, reduced p50 latency by 26.6%, mean latency by 14.3%, and SLO violations by 65.8% on `cpu_burst` at 100-way concurrency; profiled 15 SeBS workloads."
+      ],
+      "tags": ["Rust", "eBPF", "Linux sched_ext", "OpenWhisk", "Python"]
+    },
+    {
+      "id": "teacher-trace",
+      "title": "Discovering Chunk-to-Chunk Retrieval Relations from Teacher Traces",
+      "date": "Spring 2026",
+      "meta": "Course Research Project, CS3308 Machine Learning",
+      "featured": false,
+      "categories": ["ml"],
+      "bullets": [
+        "Investigated reusable chunk-to-chunk retrieval relations in teacher reasoning traces for multi-hop QA over fixed corpora across 2WikiMultiHopQA, HotpotQA, and MuSiQue.",
+        "Proposed a count-based memory and learned source-candidate MLP reranker, lifting 2Wiki support recall@2 from 0.556 (BM25) to 0.815 (and full-support@2 from 0.187 to 0.703)."
+      ],
+      "tags": ["Python", "PyTorch", "Information Retrieval", "Multi-Hop QA"]
+    }
+  ],
+  "projects": [
+    {
+      "id": "confluence",
+      "title": "Confluence — Modular Multi-Hop Connectivity Core",
+      "date": "Nov. – Dec. 2026",
+      "meta": "Systems & Network Security Project",
+      "featured": true,
+      "categories": ["security", "systems"],
+      "bullets": [
+        "Built a modular, composable Rust core for end-to-end encrypted multi-hop stream and datagram forwarding across untrusted transit nodes.",
+        "Cleanly decoupled transport channels, pluggable credential acquisition, mutual authentication, replay/DoS protection, and revocable session leases."
+      ],
+      "tags": ["Rust", "Security", "Networking", "Cryptography"]
+    },
+    {
+      "id": "rt-effect",
+      "title": "RT-Effect — LLVM Real-Time Effect Analyzer & Selective Sanitizer",
+      "date": "Spring 2026",
+      "meta": "Course Project, Advanced Compilation",
+      "repoUrl": "https://github.com/rogerflowey/RTComp",
+      "repoLabel": "GitHub",
+      "featured": true,
+      "categories": ["compilers", "security"],
+      "bullets": [
+        "Developed an out-of-tree LLVM 22 pass plugin and Clang plugin for inter-procedural real-time effect inference using call-graph worklist fixpoint analysis and DAG longest-path bounded stack depth analysis.",
+        "Designed a selective RTSan instrumentation pass that elides runtime hooks on statically proven-safe functions and instruments only witness call sites."
+      ],
+      "tags": ["C++", "LLVM 22", "Clang Plugin", "Static Analysis"]
+    },
+    {
+      "id": "boom-lite",
+      "title": "Boom Lite — Out-of-Order RISC-V Processor",
+      "date": "Sep. 2025 – Jan. 2026",
+      "meta": "Course Project, Computer Architecture",
+      "repoUrl": "https://github.com/RayZh-hs/chisel-boom",
+      "repoLabel": "GitHub",
+      "featured": true,
+      "categories": ["architecture"],
+      "bullets": [
+        "Implemented the Gen-B five-stage frontend, ROB commit/rollback logic, Issue Buffer Gen-A/B, BTB branch predictor, and Decoupled inter-module interfaces for an RV32I out-of-order CPU.",
+        "Designed the Cache and LSQ-to-DRAM partial out-of-order memory subsystem with trace/profiling infrastructure; completed Silicon Compiler physical synthesis up to 0.47 GHz."
+      ],
+      "tags": ["Chisel / Scala", "SystemVerilog", "RISC-V", "Verilator", "Silicon Compiler"]
+    },
+    {
+      "id": "mini-rust",
+      "title": "Mini-Rust Compiler",
+      "date": "Sep. 2025 – Jan. 2026",
+      "meta": "Course Project, Compiler Design",
+      "repoUrl": "https://github.com/rogerflowey/rust-compiler",
+      "repoLabel": "GitHub",
+      "featured": false,
+      "categories": ["compilers"],
+      "bullets": [
+        "Built an end-to-end compiler for a Rust subset: lexer, parser combinator, HIR, semantic analysis, custom SSA IR, machine IR, and RISC-V assembly code generation.",
+        "Implemented mem2reg, graph-coloring register allocation, GVN & GCM, SCCP, CFG simplification, copy elision, and store-to-load forwarding; generated binaries average 70% of `rustc -O1` performance (exceeding `-O1` on select cases)."
+      ],
+      "tags": ["C++", "Custom IR/MIR", "RISC-V Assembly", "Compiler Optimization"]
+    },
+    {
+      "id": "async-bpt",
+      "title": "Storage & Async B+ Tree Engine (CMU 15-445 & io_uring)",
+      "date": "2025 – Nov. 2026",
+      "meta": "Database Internals & Asynchronous I/O",
+      "repoUrl": "https://github.com/rogerflowey/async-bpt",
+      "repoLabel": "async-bpt",
+      "featured": true,
+      "categories": ["systems"],
+      "bullets": [
+        "Implemented a page-level concurrent Buffer Pool Manager (CMU 15-445), ranking in the top 10% on the public leaderboard.",
+        "Built a single-threaded out-of-order asynchronous B+ tree on raw Linux `io_uring` and C++20 coroutines, achieving 2.21× speedup on evicted reads and 8.27× under `O_DIRECT` (7.62s → 0.92s)."
+      ],
+      "tags": ["C++20", "io_uring", "Coroutines", "Storage Engines"]
+    },
+    {
+      "id": "dht",
+      "title": "Distributed Hash Table — Chord & Kademlia",
+      "date": "Spring 2025",
+      "meta": "Course Project, PPCA",
+      "repoUrl": "https://github.com/rogerflowey/DHT-2025-HW",
+      "repoLabel": "GitHub",
+      "featured": false,
+      "categories": ["systems"],
+      "bullets": [
+        "Implemented Chord with successor lists, finger tables, graceful exit and data migration, and asynchronous replication with tombstone-based deletion.",
+        "Implemented Kademlia with XOR-distance routing, α-concurrent iterative lookup, quorum writes, and pairwise neighbor introduction on graceful exit."
+      ],
+      "tags": ["Go", "Distributed Systems", "P2P Networking"]
+    }
+  ],
+  "teaching": [
+    {
+      "title": "Teaching Assistant, Computer Architecture (RISC-V CPU 2026)",
+      "date": "Fall 2026",
+      "subtitle": "Shanghai Jiao Tong University — Built the RV32IM Verilog reference core over a 32-bit AXI bus and maintained the Verilator/Yosys/ASAP7/OpenSTA evaluation suite."
+    },
+    {
+      "title": "Teaching Assistant, Programming Practice / PPCA (RISC-V CPU Simulator)",
+      "date": "Summer 2026",
+      "subtitle": "Shanghai Jiao Tong University — Authored 4 lecture notes (hardware model, CPU datapaths, pipelining & hazards, Tomasulo OoO) and built the reference RV32I Tomasulo simulator.",
+      "linkLabel": "Lecture Notes (01–04)",
+      "linkHref": "blog/#lecture-notes"
+    },
+    {
+      "title": "Teaching Assistant, Data Structures (C++)",
+      "date": "Spring 2026",
+      "subtitle": "Shanghai Jiao Tong University — Lectured on modern C++ and graph algorithms."
+    },
+    {
+      "title": "Teaching Assistant, Programming (C++)",
+      "date": "Fall 2025",
+      "subtitle": "Shanghai Jiao Tong University — Designed programming assignments and course projects."
+    }
+  ],
+  "awards": [
+    {
+      "title": "SJTU × ZJUCTF 2025",
+      "date": "2025",
+      "subtitle": "1st Place in the Pwn Category (binary/heap exploitation, ROP); 4th Place Overall (“Exploration Award”)."
+    }
+  ],
+  "skills": [
+    {
+      "label": "Languages",
+      "value": "C/C++, Rust, Python, Go, Scala/Chisel, SystemVerilog, x86-64 & RISC-V Assembly"
+    },
+    {
+      "label": "Security & Systems",
+      "value": "Intel SGX SDK, LLVM/Clang Pass Development, Linux `cgroup v2`, eBPF / `sched_ext`, `io_uring`, OpenWhisk"
+    },
+    {
+      "label": "Hardware & Tooling",
+      "value": "Chisel, Verilator, Yosys, OpenSTA, Silicon Compiler, PyTorch, CMake, Docker, Git"
+    }
+  ]
+}

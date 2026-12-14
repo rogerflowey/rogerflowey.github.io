@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en" data-base="..">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Research &amp; Projects — Yuetian Wang</title>
+  <meta name="description" content="Research experience and systems, compiler, and RISC-V architecture projects by Yuetian Wang." />
+  <meta name="author" content="Yuetian Wang" />
+  <link rel="canonical" href="https://rogerflowey.github.io/projects/" />
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
+  <link rel="alternate" type="application/atom+xml" title="Yuetian Wang — Blog &amp; Notes" href="../feed.xml" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Research &amp; Projects — Yuetian Wang" />
+  <meta property="og:description" content="Research experience and systems, compiler, and RISC-V architecture projects by Yuetian Wang." />
+  <meta property="og:url" content="https://rogerflowey.github.io/projects/" />
+
+  <link rel="stylesheet" href="../assets/styles.css" />
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("theme");
+        if (saved === "light" || saved === "dark" || saved === "phosphor") {
+          document.documentElement.setAttribute("data-theme", saved);
+        }
+      } catch (e) {}
+    })();
+  </script>
+  
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a class="brand" href="../">
+        <span class="brand-mark" aria-hidden="true">YW</span>
+        <span>Yuetian Wang</span>
+      </a>
+      <div class="nav-right">
+        <nav aria-label="Primary">
+          <ul class="nav-links">
+            <li><a href="../">Home</a></li><li><a href="../projects/" aria-current="page" class="active">Research &amp; Projects</a></li><li><a href="../blog/">Blog &amp; Notes</a></li><li><a href="../vault/">Vault<span class="nav-vault-dot" data-vault-nav-dot aria-hidden="true"></span></a></li>
+          </ul>
+        </nav>
+        <button
+          type="button"
+          class="theme-toggle"
+          id="theme-toggle"
+          aria-label="Toggle color theme"
+          title="Toggle color theme"
+        >
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" /></svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="5" /><line x1="12" y1="1" x2="12" y2="3" /><line x1="12" y1="21" x2="12" y2="23" /><line x1="4.22" y1="4.22" x2="5.64" y2="5.64" /><line x1="18.36" y1="18.36" x2="19.78" y2="19.78" /><line x1="1" y1="12" x2="3" y2="12" /><line x1="21" y1="12" x2="23" y2="12" /><line x1="4.22" y1="19.78" x2="5.64" y2="18.36" /><line x1="18.36" y1="5.64" x2="19.78" y2="4.22" /></svg>
+          <svg class="icon-terminal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5" /><line x1="12" y1="19" x2="20" y2="19" /></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top" class="container">
+    
+    <section class="page-intro">
+      <h1>Research &amp; Projects</h1>
+      <p class="page-lead">
+        Complete archive of my research projects and systems, compiler, and hardware engineering work.
+      </p>
+      <div class="filter-bar" data-filter-group="projects" role="group" aria-label="Filter by topic">
+        <button type="button" class="filter-pill active" data-filter="all" aria-pressed="true">All <span class="filter-count">11</span></button><button type="button" class="filter-pill" data-filter="security" aria-pressed="false">Security &amp; TEE <span class="filter-count">3</span></button><button type="button" class="filter-pill" data-filter="compilers" aria-pressed="false">Compilers <span class="filter-count">3</span></button><button type="button" class="filter-pill" data-filter="architecture" aria-pressed="false">Architecture <span class="filter-count">1</span></button><button type="button" class="filter-pill" data-filter="systems" aria-pressed="false">Systems &amp; Storage <span class="filter-count">5</span></button><button type="button" class="filter-pill" data-filter="ml" aria-pressed="false">ML &amp; Embodied AI <span class="filter-count">2</span></button>
+      </div>
+    </section>
+
+    <section id="research" class="section" data-filter-section>
+      <div class="section-head">
+        <h2 class="section-title">Research Experience</h2>
+        <span class="section-count" data-section-count>5 entries</span>
+      </div>
+      <ol class="entry-list">
+        
+    <li class="entry" id="encbound" data-categories="security,compilers">
+      <div class="entry-header">
+        <div class="entry-title-group">
+          <h3 class="entry-title">ENCBound: Cryptographic Pointer Capabilities for Intel SGX</h3>
+          
+        </div>
+        <span class="entry-date">Jul. 2026 – Present</span>
+      </div>
+      <p class="entry-meta">Undergraduate Research Intern, Shanghai Jiao Tong University · Advisor: Prof. Guoxing Chen</p>
+      <ul class="entry-bullets"><li>Audited 58 Intel SGX repositories and TEE CVEs; coupled 3-domain memory partitioning with 64-bit tagged pointers carrying slot geometry and a 27-bit keyed MAC (AES-CMAC / SipHash) for zero-load in-register checks and 64-bit host compatibility.</li><li>Built an LLVM 21 instrumentation pass and SGX runtime (slot-aligned allocators, static elision, check reuse, inline guards, and loop versioning), cutting 30-kernel PolyBench/C overhead from 34.56× to 1.533× geomean on SGX1 hardware.</li><li>Achieved 100% containment with 0% false positives on 129 NIST Juliet test cases and halted all evaluated spatial attacks across 13 SGX applications (1.245× median overhead across 57 settings).</li></ul>
+      <ul class="tag-row"><li>C/C++</li><li>LLVM 21</li><li>Intel SGX SDK</li><li>TEE Security</li></ul>
+    </li>
+    <li class="entry" id="measuredidle" data-categories="systems">
+      <div class="entry-header">
+        <div class="entry-title-group">
+          <h3 class="entry-title">MeasuredIdle: Serverless Warm-Memory Accounting in OpenWhisk</h3>
+          
+        </div>
+        <span class="entry-date">Jun. – Oct. 2026</span>
+      </div>
+      <p class="entry-meta">Research Project, Serverless Systems</p>
+      <ul class="entry-bullets"><li>Built a <code>cgroup v2</code> warm-memory accounting policy in OpenWhisk decoupling active execution memory limits from paused container retention, with destruction-aware anti-OOM tracking and futile-eviction guards.</li><li>Evaluated on 245-function Azure and SeBS trace replays on CloudLab, achieving 0 OOMs and a 4.80% cold-start rate.</li></ul>
+      <ul class="tag-row"><li>Scala</li><li>OpenWhisk</li><li>cgroup v2</li><li>Docker</li><li>CloudLab</li></ul>
+    </li>
+    <li class="entry" id="plumb" data-categories="ml">
+      <div class="entry-header">
+        <div class="entry-title-group">
+          <h3 class="entry-title">PLUMB: Policy Learning in an Upright Moving Basis</h3>
+          
+        </div>
+        <span class="entry-date">Fall 2026</span>
+      </div>
+      <p class="entry-meta">Research Project, Embodied AI</p>
+      <ul class="entry-bullets"><li>Designed zero-parameter gravity-aligned SE(2) × ℝ_z canonicalization for 6-DoF actions and proprioception via a singularity-free Swing-Twist horizontal basis for generalist VLA manipulation.</li><li>Improved RoboTwin 2.0 Hard success rate by +5.06 pp over EEF-local baselines across 567k verified closed-loop rollouts on RoboTwin 2.0 and LIBERO / LIBERO-Plus.</li></ul>
+      <ul class="tag-row"><li>Python</li><li>PyTorch</li><li>Embodied AI</li><li>VLA</li></ul>
+    </li>
+    <li class="entry" id="cosmos" data-categories="systems">
+      <div class="entry-header">
+        <div class="entry-title-group">
+          <h3 class="entry-title">COSMOS — Invocation-Aware CPU Co-Scheduler for Serverless</h3>
+          
+        </div>
+        <span class="entry-date">Spring 2026</span>
+      </div>
+      <p class="entry-meta">Course Research Project, Operating Systems</p>
+      <ul class="entry-bullets"><li>Built a serverless CPU scheduler on Linux <code>sched_ext</code> with a Rust userspace controller and BPF dispatcher to reduce tail latency and SLO violations through invocation-aware co-scheduling.</li><li>On a 48-core CloudLab node, reduced p50 latency by 26.6%, mean latency by 14.3%, and SLO violations by 65.8% on <code>cpu_burst</code> at 100-way concurrency; profiled 15 SeBS workloads.</li></ul>
+      <ul class="tag-row"><li>Rust</li><li>eBPF</li><li>Linux sched_ext</li><li>OpenWhisk</li><li>Python</li></ul>
+    </li>
+    <li class="entry" id="teacher-trace" data-categories="ml">
+      <div class="entry-header">
+        <div class="entry-title-group">
+          <h3 class="entry-title">Discovering Chunk-to-Chunk Retrieval Relations from Teacher Traces</h3>
+          
+        </div>
+        <span class="entry-date">Spring 2026</span>
+      </div>
+      <p class="entry-meta">Course Research Project, CS3308 Machine Learning</p>
+      <ul class="entry-bullets"><li>Investigated reusable chunk-to-chunk retrieval relations in teacher reasoning traces for multi-hop QA over fixed corpora across 2WikiMultiHopQA, HotpotQA, and MuSiQue.</li><li>Proposed a count-based memory and learned source-candidate MLP reranker, lifting 2Wiki support recall@2 from 0.556 (BM25) to 0.815 (and full-support@2 from 0.187 to 0.703).</li></ul>
+      <ul class="tag-row"><li>Python</li><li>PyTorch</li><li>Information Retrieval</li><li>Multi-Hop QA</li></ul>
+    </li>
+      </ol>
+    </section>
+
+    <section id="projects" class="section" data-filter-section>
+      <div class="section-head">
+        <h2 class="section-title">Systems &amp; Hardware Projects</h2>
+        <span class="section-count" data-section-count>6 entries</span>
+      </div>
+      <ol class="entry-list">
+        
+    <li class="entry" id="confluence" data-categories="security,systems">
+      <div class="entry-header">
+        <div class="entry-title-group">
+          <h3 class="entry-title">Confluence — Modular Multi-Hop Connectivity Core</h3>
+          
+        </div>
+        <span class="entry-date">Nov. – Dec. 2026</span>
+      </div>
+      <p class="entry-meta">Systems &amp; Network Security Project</p>
+      <ul class="entry-bullets"><li>Built a modular, composable Rust core for end-to-end encrypted multi-hop stream and datagram forwarding across untrusted transit nodes.</li><li>Cleanly decoupled transport channels, pluggable credential acquisition, mutual authentication, replay/DoS protection, and revocable session leases.</li></ul>
+      <ul class="tag-row"><li>Rust</li><li>Security</li><li>Networking</li><li>Cryptography</li></ul>
+    </li>
+    <li class="entry" id="rt-effect" data-categories="compilers,security">
+      <div class="entry-header">
+        <div class="entry-title-group">
+          <h3 class="entry-title">RT-Effect — LLVM Real-Time Effect Analyzer &amp; Selective Sanitizer</h3>
+          <a class="repo-link" href="https://github.com/rogerflowey/RTComp" target="_blank" rel="noopener noreferrer">GitHub<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7" /><path d="M7 7h10v10" /></svg></a>
+        </div>
+        <span class="entry-date">Spring 2026</span>
+      </div>
+      <p class="entry-meta">Course Project, Advanced Compilation</p>
+      <ul class="entry-bullets"><li>Developed an out-of-tree LLVM 22 pass plugin and Clang plugin for inter-procedural real-time effect inference using call-graph worklist fixpoint analysis and DAG longest-path bounded stack depth analysis.</li><li>Designed a selective RTSan instrumentation pass that elides runtime hooks on statically proven-safe functions and instruments only witness call sites.</li></ul>
+      <ul class="tag-row"><li>C++</li><li>LLVM 22</li><li>Clang Plugin</li><li>Static Analysis</li></ul>
+    </li>
+    <li class="entry" id="boom-lite" data-categories="architecture">
+      <div class="entry-header">
+        <div class="entry-title-group">
+          <h3 class="entry-title">Boom Lite — Out-of-Order RISC-V Processor</h3>
+          <a class="repo-link" href="https://github.com/RayZh-hs/chisel-boom" target="_blank" rel="noopener noreferrer">GitHub<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7" /><path d="M7 7h10v10" /></svg></a>
+        </div>
+        <span class="entry-date">Sep. 2025 – Jan. 2026</span>
+      </div>
+      <p class="entry-meta">Course Project, Computer Architecture</p>
+      <ul class="entry-bullets"><li>Implemented the Gen-B five-stage frontend, ROB commit/rollback logic, Issue Buffer Gen-A/B, BTB branch predictor, and Decoupled inter-module interfaces for an RV32I out-of-order CPU.</li><li>Designed the Cache and LSQ-to-DRAM partial out-of-order memory subsystem with trace/profiling infrastructure; completed Silicon Compiler physical synthesis up to 0.47 GHz.</li></ul>
+      <ul class="tag-row"><li>Chisel / Scala</li><li>SystemVerilog</li><li>RISC-V</li><li>Verilator</li><li>Silicon Compiler</li></ul>
+    </li>
+    <li class="entry" id="mini-rust" data-categories="compilers">
+      <div class="entry-header">
+        <div class="entry-title-group">
+          <h3 class="entry-title">Mini-Rust Compiler</h3>
+          <a class="repo-link" href="https://github.com/rogerflowey/rust-compiler" target="_blank" rel="noopener noreferrer">GitHub<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7" /><path d="M7 7h10v10" /></svg></a>
+        </div>
+        <span class="entry-date">Sep. 2025 – Jan. 2026</span>
+      </div>
+      <p class="entry-meta">Course Project, Compiler Design</p>
+      <ul class="entry-bullets"><li>Built an end-to-end compiler for a Rust subset: lexer, parser combinator, HIR, semantic analysis, custom SSA IR, machine IR, and RISC-V assembly code generation.</li><li>Implemented mem2reg, graph-coloring register allocation, GVN &amp; GCM, SCCP, CFG simplification, copy elision, and store-to-load forwarding; generated binaries average 70% of <code>rustc -O1</code> performance (exceeding <code>-O1</code> on select cases).</li></ul>
+      <ul class="tag-row"><li>C++</li><li>Custom IR/MIR</li><li>RISC-V Assembly</li><li>Compiler Optimization</li></ul>
+    </li>
+    <li class="entry" id="async-bpt" data-categories="systems">
+      <div class="entry-header">
+        <div class="entry-title-group">
+          <h3 class="entry-title">Storage &amp; Async B+ Tree Engine (CMU 15-445 &amp; io_uring)</h3>
+          <a class="repo-link" href="https://github.com/rogerflowey/async-bpt" target="_blank" rel="noopener noreferrer">async-bpt<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7" /><path d="M7 7h10v10" /></svg></a>
+        </div>
+        <span class="entry-date">2025 – Nov. 2026</span>
+      </div>
+      <p class="entry-meta">Database Internals &amp; Asynchronous I/O</p>
+      <ul class="entry-bullets"><li>Implemented a page-level concurrent Buffer Pool Manager (CMU 15-445), ranking in the top 10% on the public leaderboard.</li><li>Built a single-threaded out-of-order asynchronous B+ tree on raw Linux <code>io_uring</code> and C++20 coroutines, achieving 2.21× speedup on evicted reads and 8.27× under <code>O_DIRECT</code> (7.62s → 0.92s).</li></ul>
+      <ul class="tag-row"><li>C++20</li><li>io_uring</li><li>Coroutines</li><li>Storage Engines</li></ul>
+    </li>
+    <li class="entry" id="dht" data-categories="systems">
+      <div class="entry-header">
+        <div class="entry-title-group">
+          <h3 class="entry-title">Distributed Hash Table — Chord &amp; Kademlia</h3>
+          <a class="repo-link" href="https://github.com/rogerflowey/DHT-2025-HW" target="_blank" rel="noopener noreferrer">GitHub<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7" /><path d="M7 7h10v10" /></svg></a>
+        </div>
+        <span class="entry-date">Spring 2025</span>
+      </div>
+      <p class="entry-meta">Course Project, PPCA</p>
+      <ul class="entry-bullets"><li>Implemented Chord with successor lists, finger tables, graceful exit and data migration, and asynchronous replication with tombstone-based deletion.</li><li>Implemented Kademlia with XOR-distance routing, α-concurrent iterative lookup, quorum writes, and pairwise neighbor introduction on graceful exit.</li></ul>
+      <ul class="tag-row"><li>Go</li><li>Distributed Systems</li><li>P2P Networking</li></ul>
+    </li>
+      </ol>
+    </section>
+  
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-left">
+        <span>&copy; 2026 Yuetian Wang</span>
+        <span class="footer-sep" aria-hidden="true">&middot;</span>
+        <a href="../feed.xml">Atom Feed</a>
+        <span class="footer-sep" aria-hidden="true">&middot;</span>
+        <a href="../vault/">Flag Vault</a>
+      </div>
+      <span>Last updated December 2026</span>
+    </div>
+  </footer>
+
+  
+  <script src="../assets/site.js"></script>
+</body>
+</html>

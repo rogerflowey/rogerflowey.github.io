@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="zh-Hans" data-base="../..">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PPCA RISC-V 讲义 02：什么是 CPU — Yuetian Wang</title>
+  <meta name="description" content="从 RV32I 寄存器与四类指令语义出发，一步步把取指、译码、ALU、访存与分支拼成完整的单周期 CPU 数据路径。" />
+  <meta name="author" content="Yuetian Wang" />
+  <link rel="canonical" href="https://rogerflowey.github.io/blog/ppca-riscv-lec2/" />
+  <link rel="icon" type="image/svg+xml" href="../../favicon.svg" />
+  <link rel="alternate" type="application/atom+xml" title="Yuetian Wang — Blog &amp; Notes" href="../../feed.xml" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="PPCA RISC-V 讲义 02：什么是 CPU — Yuetian Wang" />
+  <meta property="og:description" content="从 RV32I 寄存器与四类指令语义出发，一步步把取指、译码、ALU、访存与分支拼成完整的单周期 CPU 数据路径。" />
+  <meta property="og:url" content="https://rogerflowey.github.io/blog/ppca-riscv-lec2/" />
+
+  <link rel="stylesheet" href="../../assets/styles.css" />
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("theme");
+        if (saved === "light" || saved === "dark" || saved === "phosphor") {
+          document.documentElement.setAttribute("data-theme", saved);
+        }
+      } catch (e) {}
+    })();
+  </script>
+  
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true">YW</span>
+        <span>Yuetian Wang</span>
+      </a>
+      <div class="nav-right">
+        <nav aria-label="Primary">
+          <ul class="nav-links">
+            <li><a href="../../">Home</a></li><li><a href="../../projects/">Research &amp; Projects</a></li><li><a href="../../blog/" aria-current="page" class="active">Blog &amp; Notes</a></li><li><a href="../../vault/">Vault<span class="nav-vault-dot" data-vault-nav-dot aria-hidden="true"></span></a></li>
+          </ul>
+        </nav>
+        <button
+          type="button"
+          class="theme-toggle"
+          id="theme-toggle"
+          aria-label="Toggle color theme"
+          title="Toggle color theme"
+        >
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" /></svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="5" /><line x1="12" y1="1" x2="12" y2="3" /><line x1="12" y1="21" x2="12" y2="23" /><line x1="4.22" y1="4.22" x2="5.64" y2="5.64" /><line x1="18.36" y1="18.36" x2="19.78" y2="19.78" /><line x1="1" y1="12" x2="3" y2="12" /><line x1="21" y1="12" x2="23" y2="12" /><line x1="4.22" y1="19.78" x2="5.64" y2="18.36" /><line x1="18.36" y1="5.64" x2="19.78" y2="4.22" /></svg>
+          <svg class="icon-terminal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5" /><line x1="12" y1="19" x2="20" y2="19" /></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top" class="container container-wide">
+    
+    <div class="article-shell has-toc">
+      <article class="article-main" lang="zh-Hans">
+        <div class="article-back">
+          <a href="../../blog/">&larr; Back to Blog &amp; Notes</a>
+        </div>
+
+        <header class="article-header">
+          <div class="article-meta-row">
+            <span class="mini-badge">Lecture Notes</span>
+            <time datetime="2026-07-26">Jul 26, 2026</time>
+            <span>&middot;</span>
+            <span>8 min read</span>
+          </div>
+          <h1>PPCA RISC-V 讲义 02：什么是 CPU</h1>
+          <p class="article-summary">从 RV32I 寄存器与四类指令语义出发，一步步把取指、译码、ALU、访存与分支拼成完整的单周期 CPU 数据路径。</p>
+          <div class="article-actions">
+            <a class="link-pill link-pill-accent" href="../../assets/notes/ppca-riscv-lec2.pdf" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" y1="15" x2="12" y2="3" /></svg><span>Download Slides (PDF)</span></a>
+            <ul class="tag-row inline-tags"><li>RISC-V</li><li>CPU Datapath</li><li>PPCA</li></ul>
+          </div>
+        </header>
+
+        <details class="toc-mobile">
+                <summary>On this page (5 sections)</summary>
+                <ul class="toc-list"><li class="toc-level-2"><a href="#21-cpu-的行为与状态">2.1 CPU 的行为与状态</a></li><li class="toc-level-2"><a href="#22-isa寄存器与指令语义">2.2 ISA:寄存器与指令语义</a></li><li class="toc-level-3"><a href="#221-寄存器">2.2.1 寄存器</a></li><li class="toc-level-3"><a href="#222-按类型看指令语义">2.2.2 按类型看指令语义</a></li><li class="toc-level-2"><a href="#23-数据路径语义如何变成电路">2.3 数据路径:语义如何变成电路</a></li></ul>
+              </details>
+
+        <div class="prose">
+          <h2 id="21-cpu-的行为与状态"><a class="heading-anchor" href="#21-cpu-的行为与状态" aria-label="Link to section">#</a>2.1 CPU 的行为与状态</h2>
+<p>CPU 每个时钟周期读取当前状态和当前指令,计算下一状态,并在时钟边沿更新 PC、寄存器或内存:</p>
+<pre class="code-block" data-lang="text"><code>State(t + 1) = Execute(State(t), Instruction(t))</code></pre>
+<p><code>State</code> 至少包含三部分:</p>
+<pre class="code-block" data-lang="text"><code>PC              : 下一条待取指令的地址
+Reg[0..31]      : 32 个通用寄存器的值
+DataMem[...]    : 数据内存的内容</code></pre>
+<h2 id="22-isa寄存器与指令语义"><a class="heading-anchor" href="#22-isa寄存器与指令语义" aria-label="Link to section">#</a>2.2 ISA:寄存器与指令语义</h2>
+<p>CPU 对软件呈现出的效果,是一条指令接一条指令地更新状态。ISA 规定软件能观察到哪些状态,以及每条指令如何读取和更新这些状态。</p>
+<h3 id="221-寄存器"><a class="heading-anchor" href="#221-寄存器" aria-label="Link to section">#</a>2.2.1 寄存器</h3>
+<p>RV32I 有 32 个 32 位通用寄存器 <code>x0</code> 到 <code>x31</code>:</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">编号</th><th style="text-align:left">ABI 名称</th><th style="text-align:left">常规用途</th><th style="text-align:left">编号</th><th style="text-align:left">ABI 名称</th><th style="text-align:left">常规用途</th></tr></thead><tbody><tr><td style="text-align:left"><code>x0</code></td><td style="text-align:left"><code>zero</code></td><td style="text-align:left">恒为 <code>0</code></td><td style="text-align:left"><code>x16-x17</code></td><td style="text-align:left"><code>a6-a7</code></td><td style="text-align:left">参数/返回值</td></tr><tr><td style="text-align:left"><code>x1</code></td><td style="text-align:left"><code>ra</code></td><td style="text-align:left">返回地址</td><td style="text-align:left"><code>x18-x27</code></td><td style="text-align:left"><code>s2-s11</code></td><td style="text-align:left">被调用者保存</td></tr><tr><td style="text-align:left"><code>x2</code></td><td style="text-align:left"><code>sp</code></td><td style="text-align:left">栈指针</td><td style="text-align:left"><code>x28-x31</code></td><td style="text-align:left"><code>t3-t6</code></td><td style="text-align:left">临时寄存器</td></tr><tr><td style="text-align:left"><code>x3</code></td><td style="text-align:left"><code>gp</code></td><td style="text-align:left">全局指针</td><td style="text-align:left"><code>x5-x7</code></td><td style="text-align:left"><code>t0-t2</code></td><td style="text-align:left">临时寄存器</td></tr><tr><td style="text-align:left"><code>x4</code></td><td style="text-align:left"><code>tp</code></td><td style="text-align:left">线程指针</td><td style="text-align:left"><code>x8</code></td><td style="text-align:left"><code>s0/fp</code></td><td style="text-align:left">保存值/帧指针</td></tr><tr><td style="text-align:left"><code>x9</code></td><td style="text-align:left"><code>s1</code></td><td style="text-align:left">被调用者保存</td><td style="text-align:left"><code>x10-x17</code></td><td style="text-align:left"><code>a0-a7</code></td><td style="text-align:left">参数/返回值</td></tr></tbody></table></div>
+<p><code>x0</code> 读永远得到 0,写入被硬件直接丢弃。执行 <code>addi x0, x0, 1</code> 之后 <code>x0</code> 仍为 0。</p>
+<p>一般而言,寄存器堆会至少有两个读端口和一个写端口:</p>
+<pre class="code-block" data-lang="text"><code>rs1[4:0] ----&gt; 读端口 1 ----&gt; Reg[rs1]
+rs2[4:0] ----&gt; 读端口 2 ----&gt; Reg[rs2]
+rd[4:0]  ----&gt; 写地址
+write_data ----&gt; 写数据
+RegWrite ------&gt; 写使能</code></pre>
+<p>比如 <code>add x5, x6, x7</code> 会从 1 号读端口读 <code>Reg[6]</code>,从 2 号读端口读 <code>Reg[7]</code>,结果写入 <code>Reg[5]</code>。</p>
+<h3 id="222-按类型看指令语义"><a class="heading-anchor" href="#222-按类型看指令语义" aria-label="Link to section">#</a>2.2.2 按类型看指令语义</h3>
+<p>RV32I 的指令按照&quot;读什么、写什么&quot;可以分成四类。约定 <code>sext</code> 表示符号扩展到 32 位。</p>
+<p><strong>寄存器-寄存器运算</strong>(<code>add</code>、<code>sub</code>、<code>and</code>、<code>or</code> 等):</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">指令</th><th style="text-align:left">读取</th><th style="text-align:left">状态更新</th></tr></thead><tbody><tr><td style="text-align:left"><code>add x5, x6, x7</code></td><td style="text-align:left"><code>Reg[6]</code>、<code>Reg[7]</code></td><td style="text-align:left"><code>Reg[5] &lt;- Reg[6] + Reg[7]</code>;<code>PC &lt;- PC + 4</code></td></tr><tr><td style="text-align:left"><code>sub x8, x9, x10</code></td><td style="text-align:left"><code>Reg[9]</code>、<code>Reg[10]</code></td><td style="text-align:left"><code>Reg[8] &lt;- Reg[9] - Reg[10]</code>;<code>PC &lt;- PC + 4</code></td></tr></tbody></table></div>
+<p><strong>寄存器-立即数运算</strong>(<code>addi</code> 等):</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">指令</th><th style="text-align:left">读取</th><th style="text-align:left">状态更新</th></tr></thead><tbody><tr><td style="text-align:left"><code>addi x5, x6, 12</code></td><td style="text-align:left"><code>Reg[6]</code></td><td style="text-align:left"><code>Reg[5] &lt;- Reg[6] + sext(12)</code>;<code>PC &lt;- PC + 4</code></td></tr></tbody></table></div>
+<p><strong>内存访问</strong>(<code>lw</code>、<code>sw</code>):</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">指令</th><th style="text-align:left">读取</th><th style="text-align:left">状态更新</th></tr></thead><tbody><tr><td style="text-align:left"><code>lw x5, 8(x6)</code></td><td style="text-align:left"><code>Reg[6]</code>、<code>DataMem</code></td><td style="text-align:left"><code>Reg[5] &lt;- DataMem[Reg[6] + 8]</code>;<code>PC &lt;- PC + 4</code></td></tr><tr><td style="text-align:left"><code>sw x5, 8(x6)</code></td><td style="text-align:left"><code>Reg[5]</code>、<code>Reg[6]</code></td><td style="text-align:left"><code>DataMem[Reg[6] + 8] &lt;- Reg[5]</code>;<code>PC &lt;- PC + 4</code></td></tr></tbody></table></div>
+<p><code>sw</code> 不写任何通用寄存器:假设 <code>x6 = 0x100</code>、<code>x5 = 0xAABBCCDD</code>,执行后地址 <code>0x108</code> 被写成 <code>0xAABBCCDD</code>,寄存器堆的写使能信号 <code>RegWrite = 0</code>。</p>
+<p><strong>条件分支</strong>(<code>beq</code> 等):</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">指令</th><th style="text-align:left">读取</th><th style="text-align:left">状态更新</th></tr></thead><tbody><tr><td style="text-align:left"><code>beq x5, x6, 16</code></td><td style="text-align:left"><code>Reg[5]</code>、<code>Reg[6]</code></td><td style="text-align:left">若相等,<code>PC &lt;- PC + 16</code>;否则 <code>PC &lt;- PC + 4</code></td></tr></tbody></table></div>
+<p>上面几条指令对应的真实 32 位编码字段如下。硬件不会看到 <code>add</code>、<code>lw</code> 这样的文本,只会看到这些位段:</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">指令</th><th style="text-align:left">32 位字段</th></tr></thead><tbody><tr><td style="text-align:left"><code>add x5, x6, x7</code></td><td style="text-align:left"><code>0000000 00111 00110 000 00101 0110011</code></td></tr><tr><td style="text-align:left"><code>addi x5, x6, 12</code></td><td style="text-align:left"><code>000000001100 00110 000 00101 0010011</code></td></tr><tr><td style="text-align:left"><code>lw x5, 8(x6)</code></td><td style="text-align:left"><code>000000001000 00110 010 00101 0000011</code></td></tr><tr><td style="text-align:left"><code>sw x5, 8(x6)</code></td><td style="text-align:left"><code>0000000 00101 00110 010 01000 0100011</code></td></tr><tr><td style="text-align:left"><code>beq x5, x6, 16</code></td><td style="text-align:left"><code>0 000000 00110 00101 000 1000 0 1100011</code></td></tr></tbody></table></div>
+<p>每类指令的语义表定义了&quot;读什么寄存器/内存、算什么、写到哪里&quot;,这些信息决定了硬件需要为它准备哪些数据通路。</p>
+<h2 id="23-数据路径语义如何变成电路"><a class="heading-anchor" href="#23-数据路径语义如何变成电路" aria-label="Link to section">#</a>2.3 数据路径:语义如何变成电路</h2>
+<p>先设计一条只够处理 <code>add</code> 的最小电路:</p>
+<pre class="code-block" data-lang="text"><code>PC = 0x80000000
+instruction = add x5, x6, x7
+Reg[6] = 20
+Reg[7] = 22</code></pre>
+<p>它的语义是:</p>
+<pre class="code-block" data-lang="text"><code>Reg[5] &lt;- Reg[6] + Reg[7]
+PC     &lt;- PC + 4</code></pre>
+<p>硬件必须把这两行状态更新拆成几段实际信号流。</p>
+<p>第一段是取指。一开始你只有PC，你需要先从内存中取出相应的指令。</p>
+<pre class="code-block" data-lang="text"><code>PC 寄存器
+  PC = 0x80000000
+        |
+        v
+指令内存[0x80000000] ---&gt; 0000000 00111 00110 000 00101 0110011</code></pre>
+<p>取到指令之后,硬件面对的是一串 32 位编码，它需要理解这段编码对应的是什么指令。</p>
+<pre class="code-block" data-lang="text"><code>0000000 00111 00110 000 00101 0110011
+          |     |          |      |
+         rs2   rs1        rd    opcode
+          7     6          5    R-type add</code></pre>
+<p>字段切出来以后,<code>rs1</code> 和 <code>rs2</code> 就变成了寄存器堆的两个读地址。<code>rs1 = 6</code>、<code>rs2 = 7</code> 送进两个读端口,读出两个操作数:</p>
+<pre class="code-block" data-lang="text"><code>instruction.rs1 = 6 ----&gt; RegFile 读端口 1 ----&gt; 20
+instruction.rs2 = 7 ----&gt; RegFile 读端口 2 ----&gt; 22</code></pre>
+<p>操作数到位后,还缺一个选择:ALU 这次应该做加法、减法,还是比较。<code>add</code> 需要加法,控制单元会根据指令编码里的相关字段给 ALU 选出对应的操作:</p>
+<pre class="code-block" data-lang="text"><code>20 ----\
+       ALU(ADD) ----&gt; 42
+22 ----/</code></pre>
+<p>ALU 算出 42,但这还不算状态改变。你还需要把结果写回指定的寄存器:</p>
+<pre class="code-block" data-lang="text"><code>rd = 5, write_data = 42, RegWrite = 1
+        |
+        v
+Reg[5] &lt;- 42</code></pre>
+<p>走到这一步,<code>add x5, x6, x7</code> 用到的部件已经齐了:PC、指令内存、寄存器堆、控制单元、ALU。把它们连起来就是一条最小数据路径:</p>
+<pre class="code-block" data-lang="text"><code>                 +----------------+
+PC ------------&gt;| 指令内存        |---- instruction ----+
+|               +----------------+                       |
+|                                                        |
++----&gt; 加法器(PC+4) ---------------------------&gt; PC_next  |
+                                                         |
+                                                         v
+                                                +----------------+
+                                                | 控制单元        |
+                                                +----------------+
+                                                         |
+instruction.rs1/rs2/rd                         ALUControl, RegWrite
+           |                                             |
+           v                                             v
+     +------------+ read_data1 ----------------&gt; +----------------+
+     | 寄存器堆   |                              |                |
+     | RegFile    | read_data2 ----------------&gt; | ALU            |---- result
+     +------------+                              |                |        |
+           ^                                     +----------------+        |
+           |                                                             |
+           +---------------- rd, write_data, RegWrite -------------------+</code></pre>
+<p>这条路径只能处理两个源操作数都来自寄存器的情况。<code>addi</code> 的第一个操作数仍然来自寄存器,第二个操作数却来自指令里的立即数字段。例如 <code>addi x5, x6, 12</code> 读 <code>Reg[6]</code>,再和 <code>sext(12)</code> 相加。立即数不经过寄存器堆,所以 ALU 第二个输入前面得多一个 MUX,在&quot;寄存器值&quot;和&quot;立即数&quot;之间做选择:</p>
+<pre class="code-block" data-lang="text"><code>Reg[rs2] --------\
+                 MUX(ALUSrc) ----&gt; ALU 输入 B
+sext(imm) -------/</code></pre>
+<p><code>ALUSrc = 0</code> 选寄存器操作数,<code>ALUSrc = 1</code> 选立即数。</p>
+<p>有了立即数输入,地址计算也能顺手复用 ALU。<code>lw</code> 的不同之处在于:ALU 的结果不是最终要写回的值,而是数据内存地址。以 <code>lw x5, 8(x6)</code> 为例,ALU 先算地址,数据内存再读这个地址,最后写回的数据来自内存而不是 ALU:</p>
+<pre class="code-block" data-lang="text"><code>Reg[6] = 0x100
+imm = 8
+
+0x100 ----\
+          ALU(ADD) ----&gt; 0x108 ----&gt; 数据内存读 ----&gt; DataMem[0x108]
+8 --------/
+
+write_data = DataMem[0x108]
+rd = 5
+RegWrite = 1</code></pre>
+<p>写回端因此也多了一个选择:有些指令写回 ALU 结果,有些指令写回内存读出的数据。</p>
+<pre class="code-block" data-lang="text"><code>ALU result ----\
+               MUX(MemToReg) ----&gt; RegFile.write_data
+Mem data ------/</code></pre>
+<p><code>sw</code> 看起来也带地址偏移,但它的状态更新落在内存里,不落在寄存器里。<code>sw x5, 8(x6)</code> 用同一条地址计算路径,同时把 <code>Reg[5]</code> 作为写数据送进数据内存:</p>
+<pre class="code-block" data-lang="text"><code>Reg[6] + 8 = 0x108
+Reg[5] = 0xAABBCCDD
+
+DataMem[0x108] &lt;- 0xAABBCCDD
+RegWrite = 0
+MemWrite = 1</code></pre>
+<p>最后是会改变取指方向的一类指令。<code>beq x5, x6, 16</code> 不访问数据内存,也不写寄存器,只读 <code>Reg[5]</code>、<code>Reg[6]</code>,用 ALU 做减法比较;结果为 0 时下一条 PC 选 <code>PC + 16</code>,否则选 <code>PC + 4</code>:</p>
+<pre class="code-block" data-lang="text"><code>Reg[5] ----\
+           ALU(SUB) ----&gt; Zero
+Reg[6] ----/
+
+PC + 4  -------\
+               MUX(Branch &amp; Zero) ----&gt; PC_next
+PC + imm ------/</code></pre>
+<p>把这些部件拼起来看:PC 负责找指令,指令内存给出编码,寄存器堆给出操作数,ALU 负责计算,数据内存处理 <code>lw/sw</code>,控制单元负责让 MUX 和写使能选对路径。合并之后,常见单周期实现需要的部件如下:</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">部件</th><th style="text-align:left">主要输入</th><th style="text-align:left">主要输出</th><th style="text-align:left">作用</th></tr></thead><tbody><tr><td style="text-align:left">PC 寄存器</td><td style="text-align:left"><code>PC_next</code>、时钟</td><td style="text-align:left"><code>PC</code></td><td style="text-align:left">保存当前取指地址</td></tr><tr><td style="text-align:left">指令内存</td><td style="text-align:left"><code>PC</code></td><td style="text-align:left"><code>instruction[31:0]</code></td><td style="text-align:left">给出当前 32 位指令</td></tr><tr><td style="text-align:left">寄存器堆</td><td style="text-align:left"><code>rs1</code>、<code>rs2</code>、<code>rd</code>、写回数据、写使能</td><td style="text-align:left"><code>read_data1</code>、<code>read_data2</code></td><td style="text-align:left">读两个源寄存器,写一个目的寄存器</td></tr><tr><td style="text-align:left">控制单元</td><td style="text-align:left"><code>opcode</code>、<code>funct3</code>、<code>funct7</code></td><td style="text-align:left"><code>RegWrite</code>、<code>ALUSrc</code>、<code>MemRead</code> 等</td><td style="text-align:left">把指令类别变为控制信号</td></tr><tr><td style="text-align:left">ALU</td><td style="text-align:left">两个操作数、<code>ALUControl</code></td><td style="text-align:left">算术结果、<code>Zero</code></td><td style="text-align:left">加、减、比较和地址计算</td></tr><tr><td style="text-align:left">数据内存</td><td style="text-align:left">地址、写数据、读写使能</td><td style="text-align:left">读出数据</td><td style="text-align:left">读取或写入数据字</td></tr></tbody></table></div>
+<p>同一套硬件每个周期只执行一条指令。</p>
+<p>结构连好之后,还要看它一拍能不能跑完。单周期设计要求一条指令从取指到写回都在同一个时钟周期内完成,所以时钟周期必须覆盖最慢那条路径。拿 <code>lw</code> 和 <code>add</code> 比一比就知道问题在哪:<code>lw</code> 要走完取指、读寄存器、算地址、访存、写回这一整条链路,<code>add</code> 不需要访问数据内存,链路短得多,<code>lw</code> 的全链路延迟明显更大。</p>
+<p>麻烦的是,单周期设计里所有指令共用同一个时钟周期,周期长度得覆盖最慢的 <code>lw</code>,<code>add</code> 也只能陪着等这么久——它根本用不到数据内存,却还是要为这个部件的延迟买单,这就是资源上的浪费。把这条长路径拆成几段、在段间插入寄存器,让周期长度由某一段的延迟决定而不是整条路径决定,就是流水线的做法。</p>
+        </div>
+
+        
+      <nav class="series-nav" aria-label="Lecture series navigation">
+        <div class="series-nav-slot">
+          <a class="series-nav-link" href="../../blog/ppca-riscv-lec1/">
+                  <span class="series-nav-dir">&larr; Previous</span>
+                  <span class="series-nav-title">PPCA RISC-V 讲义 01：什么是硬件</span>
+                </a>
+        </div>
+        <div class="series-nav-slot series-nav-right">
+          <a class="series-nav-link" href="../../blog/ppca-riscv-lec3/">
+                  <span class="series-nav-dir">Next &rarr;</span>
+                  <span class="series-nav-title">PPCA RISC-V 讲义 03：流水线与冒险</span>
+                </a>
+        </div>
+      </nav>
+      </article>
+
+      <aside class="article-toc" aria-label="Table of contents">
+              <p class="toc-title">On this page</p>
+              <ul class="toc-list"><li class="toc-level-2"><a href="#21-cpu-的行为与状态">2.1 CPU 的行为与状态</a></li><li class="toc-level-2"><a href="#22-isa寄存器与指令语义">2.2 ISA:寄存器与指令语义</a></li><li class="toc-level-3"><a href="#221-寄存器">2.2.1 寄存器</a></li><li class="toc-level-3"><a href="#222-按类型看指令语义">2.2.2 按类型看指令语义</a></li><li class="toc-level-2"><a href="#23-数据路径语义如何变成电路">2.3 数据路径:语义如何变成电路</a></li></ul>
+            </aside>
+    </div>
+  
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-left">
+        <span>&copy; 2026 Yuetian Wang</span>
+        <span class="footer-sep" aria-hidden="true">&middot;</span>
+        <a href="../../feed.xml">Atom Feed</a>
+        <span class="footer-sep" aria-hidden="true">&middot;</span>
+        <a href="../../vault/">Flag Vault</a>
+      </div>
+      <span>Last updated December 2026</span>
+    </div>
+  </footer>
+
+  
+  <script src="../../assets/site.js"></script>
+</body>
+</html>

@@ -1,6 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <rect width="64" height="64" rx="14" fill="#1b4d89"/>
+  <rect x="7" y="7" width="50" height="50" rx="10" fill="none" stroke="#fcfcfb" stroke-opacity="0.22" stroke-width="1.5"/>
+  <path d="M16 12v-4M32 12v-4M48 12v-4M16 56v-4M32 56v-4M48 56v-4" stroke="#fcfcfb" stroke-opacity="0.35" stroke-width="1.5" stroke-linecap="round"/>
   <text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle"
-        font-family="Georgia, 'Times New Roman', serif" font-size="28" font-weight="600"
+        font-family="Georgia, 'Times New Roman', serif" font-size="25" font-weight="600"
         letter-spacing="-0.5" fill="#fcfcfb">YW</text>
 </svg>

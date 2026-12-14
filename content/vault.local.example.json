@@ -1,0 +1,56 @@
+{
+  "challenges": [
+    {
+      "id": "who-am-i",
+      "slot": "0x01",
+      "title": "Who am I?",
+      "category": "Identity · Multi-Answer",
+      "difficulty": "Open-Ended",
+      "multiAnswer": true,
+      "showTotalCount": false,
+      "prompt": "There is more than one answer. Some unlock hidden blog posts, some jump to a friend's site, and some answer back.",
+      "placeholder": "Try a name, handle, or alias…",
+      "hint": "Think of handles, nicknames, or friends."
+    }
+  ],
+  "answers": [
+    {
+      "id": "example-reply",
+      "challengeId": "who-am-i",
+      "answer": "example-name",
+      "aliases": ["alias-1", "alias-2"],
+      "caseSensitive": false,
+      "type": "reply",
+      "badge": "TEXT REPLY",
+      "title": "Popup Reply Title",
+      "body": "Markdown reply text shown in a popup modal and saved in the discovered list."
+    },
+    {
+      "id": "example-posts",
+      "challengeId": "who-am-i",
+      "answer": "example-blog-key",
+      "caseSensitive": false,
+      "type": "posts",
+      "badge": "BLOG UNLOCKED",
+      "title": "Hidden Blog Series Unlocked",
+      "message": "Unlocked 2 hidden posts.",
+      "postFiles": [
+        "content/secret-posts/post-1.md",
+        "content/secret-posts/post-2.md"
+      ]
+    },
+    {
+      "id": "example-friend",
+      "challengeId": "who-am-i",
+      "answer": "friend-nickname",
+      "caseSensitive": false,
+      "type": "redirect",
+      "badge": "FRIEND LINK",
+      "title": "Friend's Site Name",
+      "url": "https://example.com/",
+      "message": "Jumping to friend's blog…",
+      "delayMs": 1500,
+      "autoRedirect": true
+    }
+  ]
+}

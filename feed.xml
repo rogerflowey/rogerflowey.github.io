@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <title>Yuetian Wang — Blog &amp; Notes</title>
+  <subtitle>Academic homepage of Yuetian Wang (王越天), Computer Science undergraduate in the ACM Honors Class at Shanghai Jiao Tong University. Research across hardware &amp; microarchitectural security, TEEs, system security, compilers, and computer architecture.</subtitle>
+  <link href="https://rogerflowey.github.io/feed.xml" rel="self" />
+  <link href="https://rogerflowey.github.io/" />
+  <id>https://rogerflowey.github.io/</id>
+  <updated>2026-12-08T00:00:00Z</updated>
+  <author>
+    <name>Yuetian Wang</name>
+    <email>rogerwangabc@sjtu.edu.cn</email>
+  </author>
+  <entry>
+    <title>Building a Zero-Framework Academic Site with an Encrypted Flag Vault</title>
+    <link href="https://rogerflowey.github.io/blog/hello-world/" />
+    <id>https://rogerflowey.github.io/blog/hello-world/</id>
+    <updated>2026-12-08T00:00:00Z</updated>
+    <summary>Notes on refactoring my personal homepage into a multi-page static site with Markdown lecture notes, an RSS feed, and a client-side AES-256-GCM Flag Vault.</summary>
+  </entry>
+  <entry>
+    <title>PPCA RISC-V 讲义 04：Tomasulo 算法</title>
+    <link href="https://rogerflowey.github.io/blog/ppca-riscv-lec4/" />
+    <id>https://rogerflowey.github.io/blog/ppca-riscv-lec4/</id>
+    <updated>2026-07-28T00:00:00Z</updated>
+    <summary>用保留站、寄存器状态表、CDB 广播、ROB 与 LSQ 解耦取指与执行顺序，统一处理乱序执行、投机撤销与寄存器重命名。</summary>
+  </entry>
+  <entry>
+    <title>PPCA RISC-V 讲义 03：流水线与冒险</title>
+    <link href="https://rogerflowey.github.io/blog/ppca-riscv-lec3/" />
+    <id>https://rogerflowey.github.io/blog/ppca-riscv-lec3/</id>
+    <updated>2026-07-27T00:00:00Z</updated>
+    <summary>把单周期长路径拆成 IF/ID/EX/MEM/WB 五级流水线，分析结构冒险、控制冒险与数据冒险，对比暂停与转发，引出顺序流水线的瓶颈。</summary>
+  </entry>
+  <entry>
+    <title>PPCA RISC-V 讲义 02：什么是 CPU</title>
+    <link href="https://rogerflowey.github.io/blog/ppca-riscv-lec2/" />
+    <id>https://rogerflowey.github.io/blog/ppca-riscv-lec2/</id>
+    <updated>2026-07-26T00:00:00Z</updated>
+    <summary>从 RV32I 寄存器与四类指令语义出发，一步步把取指、译码、ALU、访存与分支拼成完整的单周期 CPU 数据路径。</summary>
+  </entry>
+  <entry>
+    <title>PPCA RISC-V 讲义 01：什么是硬件</title>
+    <link href="https://rogerflowey.github.io/blog/ppca-riscv-lec1/" />
+    <id>https://rogerflowey.github.io/blog/ppca-riscv-lec1/</id>
+    <updated>2026-07-25T00:00:00Z</updated>
+    <summary>从软件控制流切换到硬件信号传播视角：组合逻辑、MUX 分支映射、循环展开边界，以及寄存器与时钟构成的时序状态模型。</summary>
+  </entry>
+</feed>

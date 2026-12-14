@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en" data-base="..">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Blog &amp; Notes — Yuetian Wang</title>
+  <meta name="description" content="Technical blog posts and PPCA RISC-V lecture notes by Yuetian Wang." />
+  <meta name="author" content="Yuetian Wang" />
+  <link rel="canonical" href="https://rogerflowey.github.io/blog/" />
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
+  <link rel="alternate" type="application/atom+xml" title="Yuetian Wang — Blog &amp; Notes" href="../feed.xml" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Blog &amp; Notes — Yuetian Wang" />
+  <meta property="og:description" content="Technical blog posts and PPCA RISC-V lecture notes by Yuetian Wang." />
+  <meta property="og:url" content="https://rogerflowey.github.io/blog/" />
+
+  <link rel="stylesheet" href="../assets/styles.css" />
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("theme");
+        if (saved === "light" || saved === "dark" || saved === "phosphor") {
+          document.documentElement.setAttribute("data-theme", saved);
+        }
+      } catch (e) {}
+    })();
+  </script>
+  
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a class="brand" href="../">
+        <span class="brand-mark" aria-hidden="true">YW</span>
+        <span>Yuetian Wang</span>
+      </a>
+      <div class="nav-right">
+        <nav aria-label="Primary">
+          <ul class="nav-links">
+            <li><a href="../">Home</a></li><li><a href="../projects/">Research &amp; Projects</a></li><li><a href="../blog/" aria-current="page" class="active">Blog &amp; Notes</a></li><li><a href="../vault/">Vault<span class="nav-vault-dot" data-vault-nav-dot aria-hidden="true"></span></a></li>
+          </ul>
+        </nav>
+        <button
+          type="button"
+          class="theme-toggle"
+          id="theme-toggle"
+          aria-label="Toggle color theme"
+          title="Toggle color theme"
+        >
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" /></svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="5" /><line x1="12" y1="1" x2="12" y2="3" /><line x1="12" y1="21" x2="12" y2="23" /><line x1="4.22" y1="4.22" x2="5.64" y2="5.64" /><line x1="18.36" y1="18.36" x2="19.78" y2="19.78" /><line x1="1" y1="12" x2="3" y2="12" /><line x1="21" y1="12" x2="23" y2="12" /><line x1="4.22" y1="19.78" x2="5.64" y2="18.36" /><line x1="18.36" y1="5.64" x2="19.78" y2="4.22" /></svg>
+          <svg class="icon-terminal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5" /><line x1="12" y1="19" x2="20" y2="19" /></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top" class="container">
+    
+    <section class="page-intro">
+      <div class="page-intro-row">
+        <h1>Blog &amp; Notes</h1>
+        <a class="link-pill rss-pill" href="../feed.xml">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11a9 9 0 0 1 9 9" /><path d="M4 4a16 16 0 0 1 16 16" /><circle cx="5" cy="19" r="1" /></svg>
+          <span>Atom Feed</span>
+        </a>
+      </div>
+      <p class="page-lead">
+        Technical notes on computer systems, hardware security, compilers, and teaching materials from SJTU ACM Honors Class. Some additional posts are encrypted inside the <a href="../vault/">Flag Vault</a>.
+      </p>
+      <div class="filter-bar" data-filter-group="blog" role="group" aria-label="Filter posts">
+        <button type="button" class="filter-pill active" data-filter="all" aria-pressed="true">All <span class="filter-count" data-blog-all-count>5</span></button>
+        <button type="button" class="filter-pill" data-filter="blog" aria-pressed="false">Blog <span class="filter-count">1</span></button>
+        <button type="button" class="filter-pill" data-filter="notes" aria-pressed="false">Lecture Notes <span class="filter-count">4</span></button>
+        <button type="button" class="filter-pill filter-pill-unlocked" data-filter="unlocked" data-unlocked-filter-pill aria-pressed="false" hidden>Unlocked <span class="filter-count" data-unlocked-filter-count>0</span></button>
+      </div>
+    </section>
+
+    <section id="unlocked-posts" class="section" data-filter-section data-unlocked-blog-section hidden>
+      <div class="section-head">
+        <h2 class="section-title">Unlocked Posts · From Flag Vault</h2>
+        <span class="section-count" data-section-count>0 posts</span>
+      </div>
+      <p class="section-lead">
+        Decrypted locally in your browser from the <a href="../vault/">Flag Vault</a>.
+      </p>
+      <ol class="post-list" data-unlocked-blog-list></ol>
+    </section>
+
+    <section id="posts" class="section" data-filter-section>
+      <div class="section-head">
+        <h2 class="section-title">Blog Posts</h2>
+        <span class="section-count" data-section-count>1 post</span>
+      </div>
+      <ol class="post-list">
+        
+    <li class="post-item" data-categories="blog">
+      <div class="post-item-head">
+        <div class="entry-title-group">
+          <h3 class="post-item-title">
+            <a href="../blog/hello-world/">Building a Zero-Framework Academic Site with an Encrypted Flag Vault</a>
+          </h3>
+          
+        </div>
+        <span class="entry-date">Dec 8, 2026</span>
+      </div>
+      <p class="post-item-summary">Notes on refactoring my personal homepage into a multi-page static site with Markdown lecture notes, an RSS feed, and a client-side AES-256-GCM Flag Vault.</p>
+      <div class="post-item-meta">
+        <span>1 min read</span>
+        <ul class="tag-row inline-tags"><li>Web</li><li>Systems</li><li>Cryptography</li><li>Meta</li></ul>
+      </div>
+    </li>
+      </ol>
+    </section>
+
+    <section id="lecture-notes" class="section" data-filter-section>
+      <div class="section-head">
+        <h2 class="section-title">Lecture Notes · PPCA RISC-V CPU Simulator</h2>
+        <span class="section-count" data-section-count>4 lectures</span>
+      </div>
+      <p class="section-lead">
+        Written as Teaching Assistant for SJTU ACM Honors Class PPCA (Summer 2026). Each lecture is readable directly in the browser and includes downloadable Beamer PDF slides.
+      </p>
+      <ol class="post-list">
+        
+    <li class="post-item" data-categories="notes">
+      <div class="post-item-head">
+        <div class="entry-title-group">
+          <h3 class="post-item-title">
+            <a href="../blog/ppca-riscv-lec1/">PPCA RISC-V 讲义 01：什么是硬件</a>
+          </h3>
+          <a class="repo-link" href="../assets/notes/ppca-riscv-lec1.pdf" target="_blank" rel="noopener noreferrer">Slides PDF<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7" /><path d="M7 7h10v10" /></svg></a>
+        </div>
+        <span class="entry-date">Jul 25, 2026</span>
+      </div>
+      <p class="post-item-summary">从软件控制流切换到硬件信号传播视角：组合逻辑、MUX 分支映射、循环展开边界，以及寄存器与时钟构成的时序状态模型。</p>
+      <div class="post-item-meta">
+        <span>6 min read</span>
+        <ul class="tag-row inline-tags"><li>Hardware</li><li>Digital Logic</li><li>PPCA</li></ul>
+      </div>
+    </li>
+    <li class="post-item" data-categories="notes">
+      <div class="post-item-head">
+        <div class="entry-title-group">
+          <h3 class="post-item-title">
+            <a href="../blog/ppca-riscv-lec2/">PPCA RISC-V 讲义 02：什么是 CPU</a>
+          </h3>
+          <a class="repo-link" href="../assets/notes/ppca-riscv-lec2.pdf" target="_blank" rel="noopener noreferrer">Slides PDF<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7" /><path d="M7 7h10v10" /></svg></a>
+        </div>
+        <span class="entry-date">Jul 26, 2026</span>
+      </div>
+      <p class="post-item-summary">从 RV32I 寄存器与四类指令语义出发，一步步把取指、译码、ALU、访存与分支拼成完整的单周期 CPU 数据路径。</p>
+      <div class="post-item-meta">
+        <span>8 min read</span>
+        <ul class="tag-row inline-tags"><li>RISC-V</li><li>CPU Datapath</li><li>PPCA</li></ul>
+      </div>
+    </li>
+    <li class="post-item" data-categories="notes">
+      <div class="post-item-head">
+        <div class="entry-title-group">
+          <h3 class="post-item-title">
+            <a href="../blog/ppca-riscv-lec3/">PPCA RISC-V 讲义 03：流水线与冒险</a>
+          </h3>
+          <a class="repo-link" href="../assets/notes/ppca-riscv-lec3.pdf" target="_blank" rel="noopener noreferrer">Slides PDF<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7" /><path d="M7 7h10v10" /></svg></a>
+        </div>
+        <span class="entry-date">Jul 27, 2026</span>
+      </div>
+      <p class="post-item-summary">把单周期长路径拆成 IF/ID/EX/MEM/WB 五级流水线，分析结构冒险、控制冒险与数据冒险，对比暂停与转发，引出顺序流水线的瓶颈。</p>
+      <div class="post-item-meta">
+        <span>11 min read</span>
+        <ul class="tag-row inline-tags"><li>RISC-V</li><li>Pipelining</li><li>Hazards</li><li>PPCA</li></ul>
+      </div>
+    </li>
+    <li class="post-item" data-categories="notes">
+      <div class="post-item-head">
+        <div class="entry-title-group">
+          <h3 class="post-item-title">
+            <a href="../blog/ppca-riscv-lec4/">PPCA RISC-V 讲义 04：Tomasulo 算法</a>
+          </h3>
+          <a class="repo-link" href="../assets/notes/ppca-riscv-lec4.pdf" target="_blank" rel="noopener noreferrer">Slides PDF<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7" /><path d="M7 7h10v10" /></svg></a>
+        </div>
+        <span class="entry-date">Jul 28, 2026</span>
+      </div>
+      <p class="post-item-summary">用保留站、寄存器状态表、CDB 广播、ROB 与 LSQ 解耦取指与执行顺序，统一处理乱序执行、投机撤销与寄存器重命名。</p>
+      <div class="post-item-meta">
+        <span>11 min read</span>
+        <ul class="tag-row inline-tags"><li>RISC-V</li><li>Tomasulo</li><li>Out-of-Order</li><li>PPCA</li></ul>
+      </div>
+    </li>
+      </ol>
+    </section>
+  
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-left">
+        <span>&copy; 2026 Yuetian Wang</span>
+        <span class="footer-sep" aria-hidden="true">&middot;</span>
+        <a href="../feed.xml">Atom Feed</a>
+        <span class="footer-sep" aria-hidden="true">&middot;</span>
+        <a href="../vault/">Flag Vault</a>
+      </div>
+      <span>Last updated December 2026</span>
+    </div>
+  </footer>
+
+  
+  <script src="../assets/site.js"></script>
+</body>
+</html>

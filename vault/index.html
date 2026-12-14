@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en" data-base="..">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Flag Vault — Yuetian Wang</title>
+  <meta name="description" content="Interactive client-side AES-256-GCM Flag Vault and Who am I? multi-answer challenge by Yuetian Wang." />
+  <meta name="author" content="Yuetian Wang" />
+  <link rel="canonical" href="https://rogerflowey.github.io/vault/" />
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
+  <link rel="alternate" type="application/atom+xml" title="Yuetian Wang — Blog &amp; Notes" href="../feed.xml" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Flag Vault — Yuetian Wang" />
+  <meta property="og:description" content="Interactive client-side AES-256-GCM Flag Vault and Who am I? multi-answer challenge by Yuetian Wang." />
+  <meta property="og:url" content="https://rogerflowey.github.io/vault/" />
+
+  <link rel="stylesheet" href="../assets/styles.css" />
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("theme");
+        if (saved === "light" || saved === "dark" || saved === "phosphor") {
+          document.documentElement.setAttribute("data-theme", saved);
+        }
+      } catch (e) {}
+    })();
+  </script>
+  
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a class="brand" href="../">
+        <span class="brand-mark" aria-hidden="true">YW</span>
+        <span>Yuetian Wang</span>
+      </a>
+      <div class="nav-right">
+        <nav aria-label="Primary">
+          <ul class="nav-links">
+            <li><a href="../">Home</a></li><li><a href="../projects/">Research &amp; Projects</a></li><li><a href="../blog/">Blog &amp; Notes</a></li><li><a href="../vault/" aria-current="page" class="active">Vault<span class="nav-vault-dot" data-vault-nav-dot aria-hidden="true"></span></a></li>
+          </ul>
+        </nav>
+        <button
+          type="button"
+          class="theme-toggle"
+          id="theme-toggle"
+          aria-label="Toggle color theme"
+          title="Toggle color theme"
+        >
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" /></svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="5" /><line x1="12" y1="1" x2="12" y2="3" /><line x1="12" y1="21" x2="12" y2="23" /><line x1="4.22" y1="4.22" x2="5.64" y2="5.64" /><line x1="18.36" y1="18.36" x2="19.78" y2="19.78" /><line x1="1" y1="12" x2="3" y2="12" /><line x1="21" y1="12" x2="23" y2="12" /><line x1="4.22" y1="19.78" x2="5.64" y2="18.36" /><line x1="18.36" y1="5.64" x2="19.78" y2="4.22" /></svg>
+          <svg class="icon-terminal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5" /><line x1="12" y1="19" x2="20" y2="19" /></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top" class="container">
+    
+    <section class="page-intro">
+      <div class="page-intro-row">
+        <h1>Flag Vault</h1>
+        <span class="attestation-pill" data-attestation-pill>0 UNLOCKED</span>
+      </div>
+      <p class="page-lead">
+        An interactive enclave built into this static site. Start with <strong>Who am I?</strong>—multiple answers exist, unlocking hidden blog posts, friend-link portals, or secret replies.
+      </p>
+    </section>
+
+    <section class="section vault-console-section">
+      
+    <div class="vault-console" data-vault-console data-vault-mode="full">
+      <div class="vault-console-bar">
+        <div class="vault-console-title-group">
+          <span class="vault-console-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg><span>Enclave Gate</span></span>
+          <span class="vault-algo-pill">PBKDF2 · AES-256-GCM</span>
+          <span class="vault-counter" data-vault-counter>0 unlocked</span>
+        </div>
+        <button type="button" class="btn-ghost btn-sm" data-vault-reset hidden>Lock all</button>
+      </div>
+      <p class="vault-console-desc">
+        Enter any answer (for <strong>Who am I?</strong>, another challenge, or a private shared key). Decryption runs locally via Web Crypto—locked posts, replies, and friend links are cryptographically unreadable without the matching answer.
+      </p>
+      <form class="vault-form" data-vault-form autocomplete="off">
+        <label class="sr-only" for="vault-flag-input">Enter answer or flag</label>
+        <div class="vault-input-wrap">
+          <span class="vault-prompt" aria-hidden="true">$</span>
+          <input
+            id="vault-flag-input"
+            class="vault-input"
+            type="text"
+            name="flag"
+            placeholder="Try an answer for Who am I?, or flag{...}"
+            spellcheck="false"
+            autocapitalize="off"
+            autocomplete="off"
+            required
+          />
+        </div>
+        <button type="submit" class="btn-primary vault-submit">Verify</button>
+      </form>
+      <p class="vault-status" data-vault-status role="status" aria-live="polite"></p>
+      
+    </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <h2 class="section-title">Challenge</h2>
+        <span class="section-count">1 slot</span>
+      </div>
+      <div class="vault-grid">
+        
+      <article class="vault-card vault-card-featured" data-vault-challenge="who-am-i" data-multi="true">
+        <div class="vault-card-head">
+          <div class="vault-slot-meta">
+            <span class="vault-slot-hex">0x01</span>
+            <h3 class="vault-slot-label">Who am I?</h3>
+            <span class="vault-cat-label">Identity · Multi-Answer</span>
+          </div>
+          <span class="vault-state-badge" data-challenge-badge="who-am-i">0 discovered</span>
+        </div>
+
+        <div class="vault-locked-view" data-challenge-locked="who-am-i">
+          <p class="vault-prompt-text">There is more than one answer. Different names, handles, or shared secrets unlock different things: some reveal hidden blog posts, some jump to a friend&#39;s site, and some answer back.</p>
+          
+          
+          <form class="vault-form vault-inline-form" data-vault-form data-challenge-id="who-am-i" autocomplete="off">
+            <label class="sr-only" for="vault-input-who-am-i">Answer for Who am I?</label>
+            <div class="vault-input-wrap">
+              <span class="vault-prompt" aria-hidden="true">whoami&gt;</span>
+              <input
+                id="vault-input-who-am-i"
+                class="vault-input"
+                type="text"
+                name="flag"
+                placeholder="Try a name, handle, or alias…"
+                spellcheck="false"
+                autocapitalize="off"
+                autocomplete="off"
+                required
+              />
+            </div>
+            <button type="submit" class="btn-primary vault-submit">Try</button>
+          </form>
+          <p class="vault-status vault-inline-status" data-challenge-status="who-am-i" role="status" aria-live="polite"></p>
+          <div class="vault-discoveries" data-challenge-discoveries="who-am-i"></div>
+        
+          
+          <details class="vault-hint"><summary>Need a hint?</summary><p>Not everything needs flag{...} format. Think of names, handles, or friends you might know.</p></details>
+        </div>
+
+        
+      </article>
+      </div>
+    </section>
+
+    <section class="section vault-hidden-section" data-vault-hidden-section hidden>
+      <div class="section-head">
+        <h2 class="section-title">Private Decrypted Slots</h2>
+        <span class="section-count">Hidden keys</span>
+      </div>
+      <div class="vault-grid" data-vault-hidden-grid></div>
+    </section>
+
+    <section class="section vault-note-section">
+      <div class="vault-footnote">
+        <p><strong>Have a private key?</strong> Hidden answers never show a placeholder card—enter them in the console above and matching replies, blog posts, or links will decrypt automatically.</p>
+        <p class="vault-footnote-sub">Crypto details: each guess derives a 256-bit master secret via <code>PBKDF2-HMAC-SHA256</code> (100,000 iterations), performs an O(1) domain-separated tag match, unwraps a per-entry 256-bit DEK, and decrypts the payload via <code>AES-256-GCM</code> in Web Crypto.</p>
+      </div>
+    </section>
+  
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-left">
+        <span>&copy; 2026 Yuetian Wang</span>
+        <span class="footer-sep" aria-hidden="true">&middot;</span>
+        <a href="../feed.xml">Atom Feed</a>
+        <span class="footer-sep" aria-hidden="true">&middot;</span>
+        <a href="../vault/">Flag Vault</a>
+      </div>
+      <span>Last updated December 2026</span>
+    </div>
+  </footer>
+
+  
+  <div class="vault-modal-backdrop" data-vault-modal hidden>
+    <div class="vault-modal" role="dialog" aria-modal="true" aria-labelledby="vault-modal-title">
+      <div class="vault-modal-head">
+        <div class="vault-modal-meta">
+          <span class="vault-slot-hex" data-modal-slot>0x01</span>
+          <span class="vault-state-badge is-unlocked-badge" data-modal-badge>DECRYPTED</span>
+        </div>
+        <button type="button" class="modal-close-btn" data-modal-close aria-label="Close dialog">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
+        </button>
+      </div>
+      <h3 class="vault-modal-title" id="vault-modal-title" data-modal-title></h3>
+      <div class="vault-modal-body" data-modal-body></div>
+      <div class="vault-modal-actions" data-modal-actions></div>
+    </div>
+  </div>
+  <script src="../assets/vault-data.js"></script>
+  <script src="../assets/site.js"></script>
+</body>
+</html>

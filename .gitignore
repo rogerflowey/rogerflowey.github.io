@@ -1,0 +1,5 @@
+.DS_Store
+node_modules/
+content/vault.local.json
+content/secret-posts/
+*.tmp

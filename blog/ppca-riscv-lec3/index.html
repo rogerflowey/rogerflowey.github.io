@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="zh-Hans" data-base="../..">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PPCA RISC-V 讲义 03：流水线与冒险 — Yuetian Wang</title>
+  <meta name="description" content="把单周期长路径拆成 IF/ID/EX/MEM/WB 五级流水线，分析结构冒险、控制冒险与数据冒险，对比暂停与转发，引出顺序流水线的瓶颈。" />
+  <meta name="author" content="Yuetian Wang" />
+  <link rel="canonical" href="https://rogerflowey.github.io/blog/ppca-riscv-lec3/" />
+  <link rel="icon" type="image/svg+xml" href="../../favicon.svg" />
+  <link rel="alternate" type="application/atom+xml" title="Yuetian Wang — Blog &amp; Notes" href="../../feed.xml" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="PPCA RISC-V 讲义 03：流水线与冒险 — Yuetian Wang" />
+  <meta property="og:description" content="把单周期长路径拆成 IF/ID/EX/MEM/WB 五级流水线，分析结构冒险、控制冒险与数据冒险，对比暂停与转发，引出顺序流水线的瓶颈。" />
+  <meta property="og:url" content="https://rogerflowey.github.io/blog/ppca-riscv-lec3/" />
+
+  <link rel="stylesheet" href="../../assets/styles.css" />
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("theme");
+        if (saved === "light" || saved === "dark" || saved === "phosphor") {
+          document.documentElement.setAttribute("data-theme", saved);
+        }
+      } catch (e) {}
+    })();
+  </script>
+  
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true">YW</span>
+        <span>Yuetian Wang</span>
+      </a>
+      <div class="nav-right">
+        <nav aria-label="Primary">
+          <ul class="nav-links">
+            <li><a href="../../">Home</a></li><li><a href="../../projects/">Research &amp; Projects</a></li><li><a href="../../blog/" aria-current="page" class="active">Blog &amp; Notes</a></li><li><a href="../../vault/">Vault<span class="nav-vault-dot" data-vault-nav-dot aria-hidden="true"></span></a></li>
+          </ul>
+        </nav>
+        <button
+          type="button"
+          class="theme-toggle"
+          id="theme-toggle"
+          aria-label="Toggle color theme"
+          title="Toggle color theme"
+        >
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" /></svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="5" /><line x1="12" y1="1" x2="12" y2="3" /><line x1="12" y1="21" x2="12" y2="23" /><line x1="4.22" y1="4.22" x2="5.64" y2="5.64" /><line x1="18.36" y1="18.36" x2="19.78" y2="19.78" /><line x1="1" y1="12" x2="3" y2="12" /><line x1="21" y1="12" x2="23" y2="12" /><line x1="4.22" y1="19.78" x2="5.64" y2="18.36" /><line x1="18.36" y1="5.64" x2="19.78" y2="4.22" /></svg>
+          <svg class="icon-terminal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5" /><line x1="12" y1="19" x2="20" y2="19" /></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top" class="container container-wide">
+    
+    <div class="article-shell has-toc">
+      <article class="article-main" lang="zh-Hans">
+        <div class="article-back">
+          <a href="../../blog/">&larr; Back to Blog &amp; Notes</a>
+        </div>
+
+        <header class="article-header">
+          <div class="article-meta-row">
+            <span class="mini-badge">Lecture Notes</span>
+            <time datetime="2026-07-27">Jul 27, 2026</time>
+            <span>&middot;</span>
+            <span>11 min read</span>
+          </div>
+          <h1>PPCA RISC-V 讲义 03：流水线与冒险</h1>
+          <p class="article-summary">把单周期长路径拆成 IF/ID/EX/MEM/WB 五级流水线，分析结构冒险、控制冒险与数据冒险，对比暂停与转发，引出顺序流水线的瓶颈。</p>
+          <div class="article-actions">
+            <a class="link-pill link-pill-accent" href="../../assets/notes/ppca-riscv-lec3.pdf" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" y1="15" x2="12" y2="3" /></svg><span>Download Slides (PDF)</span></a>
+            <ul class="tag-row inline-tags"><li>RISC-V</li><li>Pipelining</li><li>Hazards</li><li>PPCA</li></ul>
+          </div>
+        </header>
+
+        <details class="toc-mobile">
+                <summary>On this page (9 sections)</summary>
+                <ul class="toc-list"><li class="toc-level-2"><a href="#31-五级流水线阶段">3.1 五级流水线阶段</a></li><li class="toc-level-2"><a href="#32-流水线时空图与三种冒险">3.2 流水线时空图与三种冒险</a></li><li class="toc-level-3"><a href="#结构冒险">结构冒险</a></li><li class="toc-level-3"><a href="#控制冒险">控制冒险</a></li><li class="toc-level-3"><a href="#数据冒险">数据冒险</a></li><li class="toc-level-2"><a href="#33-数据冒险的处理">3.3 数据冒险的处理</a></li><li class="toc-level-3"><a href="#暂停">暂停</a></li><li class="toc-level-3"><a href="#转发">转发</a></li><li class="toc-level-2"><a href="#34-顺序流水线的限制">3.4 顺序流水线的限制</a></li></ul>
+              </details>
+
+        <div class="prose">
+          <p>单周期设计已经把 ISA 语义拆成了实际的信号流,但代价是所有指令共用一个被 <code>lw</code> 拉长的时钟周期。把这条长路径切成五段后,每段之间用流水线寄存器交接数据,多条指令就能在不同阶段重叠运行。</p>
+<h2 id="31-五级流水线阶段"><a class="heading-anchor" href="#31-五级流水线阶段" aria-label="Link to section">#</a>3.1 五级流水线阶段</h2>
+<p>单周期设计的麻烦不在于 <code>lw</code> 本身复杂,而是取指、读寄存器、算地址、访存、写回全塞进了同一拍。流水线的第一步,就是把这条长路径切短。</p>
+<p>仍然从 <code>lw x5, 8(x6)</code> 开始,因为它走过了单周期里的最长路径:</p>
+<pre class="code-block" data-lang="text"><code>PC
+ -&gt; 指令内存
+ -&gt; 取 rs1/rd/imm 字段
+ -&gt; 读 Reg[6]
+ -&gt; ALU 算 Reg[6] + 8
+ -&gt; 数据内存读
+ -&gt; 写回 Reg[5]</code></pre>
+<p>切分时不按指令类型切,而按这条数据流经过的工作切:取指是一段,解码和读寄存器是一段,ALU 是一段,数据内存是一段,写回是一段。</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">段</th><th style="text-align:left">对 <code>lw x5, 8(x6)</code> 做的事</th><th style="text-align:left">本段结束时必须留下的数据</th></tr></thead><tbody><tr><td style="text-align:left">1</td><td style="text-align:left">用 <code>PC</code> 读指令,同时算 <code>PC+4</code></td><td style="text-align:left"><code>PC</code>、<code>instruction</code>、<code>PC+4</code></td></tr><tr><td style="text-align:left">2</td><td style="text-align:left">解码,读 <code>Reg[6]</code>,生成立即数 <code>8</code></td><td style="text-align:left"><code>PC</code>、<code>read_data1</code>、<code>imm</code>、<code>rd</code>、控制信号</td></tr><tr><td style="text-align:left">3</td><td style="text-align:left">ALU 计算地址 <code>Reg[6]+8 = 0x108</code></td><td style="text-align:left"><code>alu_result</code>、<code>rd</code>、访存/写回控制信号</td></tr><tr><td style="text-align:left">4</td><td style="text-align:left">数据内存读 <code>DataMem[0x108]</code></td><td style="text-align:left"><code>mem_data</code>、<code>rd</code>、写回控制信号</td></tr><tr><td style="text-align:left">5</td><td style="text-align:left">把 <code>mem_data</code> 写入 <code>Reg[5]</code></td><td style="text-align:left">无</td></tr></tbody></table></div>
+<p>切段之后马上出现一个新问题:段与段之间必须交接数据。如果只切开组合逻辑而不保存中间值,下一周期 PC 会变、指令会变,前一条指令的数据就丢了。流水线寄存器放在段与段之间,保存&quot;下一段还要用的东西&quot;。</p>
+<p>第一段结束后,第二段需要知道刚取到的指令,还要保留这条指令自己的 <code>PC</code> 和 <code>PC+4</code>。<code>PC</code> 用来计算分支目标,<code>PC+4</code> 是普通顺序执行的下一条地址:</p>
+<pre class="code-block" data-lang="text"><code>IF 阶段:
+PC -&gt; 指令内存 -&gt; instruction
+PC -&gt; 加法器 ----&gt; PC+4
+
+IF/ID &lt;- { PC, PC+4, instruction }</code></pre>
+<p>到了 ID 阶段,<code>instruction</code> 才被拆成寄存器号、立即数和控制信息。以 <code>add x5, x6, x7</code> 为例:</p>
+<pre class="code-block" data-lang="text"><code>0000000 00111 00110 000 00101 0110011
+          |     |          |      |
+         rs2   rs1        rd    opcode
+          7     6          5    R-type add</code></pre>
+<p><code>lw x5, 8(x6)</code> 的编码是:</p>
+<pre class="code-block" data-lang="text"><code>000000001000 00110 010 00101 0000011
+     imm       rs1       rd    opcode
+      8         6         5    I-type load</code></pre>
+<p>这些字段会同时分流到几个地方:<code>rs1/rs2</code> 送进寄存器堆,立即数字段送进立即数生成器,<code>opcode/funct3/funct7</code> 送进控制单元:</p>
+<pre class="code-block" data-lang="text"><code>ID 阶段:
+instruction.rs1/rs2 -&gt; RegFile -&gt; read_data1/read_data2
+instruction.imm     -&gt; ImmGen  -&gt; imm
+instruction fields  -&gt; Control -&gt; EX/MEM/WB 控制信号
+
+ID/EX &lt;- { PC, PC+4, read_data1, read_data2, imm, rs1, rs2, rd, EX/MEM/WB 控制信号 }</code></pre>
+<p>EX 阶段接过 ID/EX 中保存的操作数和控制信号,只做当前指令需要的计算。<code>add</code> 在这里算 <code>Reg[6]+Reg[7]</code>,<code>lw/sw</code> 在这里算地址,<code>beq</code> 在这里比较两个寄存器并计算分支目标:</p>
+<pre class="code-block" data-lang="text"><code>EX 阶段:
+read_data1 ----\
+               ALU ----&gt; alu_result
+read_data2/imm-/
+
+PC + imm ----------------&gt; branch_target
+
+EX/MEM &lt;- { branch_target, Zero, alu_result, read_data2, rd, MEM/WB 控制信号 }</code></pre>
+<p>注意这里不能只把 ALU 结果带下去。<code>sw x5, 8(x6)</code> 在 EX 阶段只用 <code>Reg[6]+8</code> 算地址,但真正要写入内存的数据是 <code>Reg[5]</code>,它要到 MEM 阶段才被使用。</p>
+<p>MEM 阶段只处理数据内存。<code>lw</code> 读内存,<code>sw</code> 写内存,<code>add/addi/beq</code> 经过这一段但不使用数据内存:</p>
+<pre class="code-block" data-lang="text"><code>MEM 阶段:
+alu_result -&gt; DataMem.address
+store_data -&gt; DataMem.write_data
+
+MEM/WB &lt;- { mem_data, alu_result, rd, MemToReg, RegWrite }</code></pre>
+<p>WB 阶段只处理寄存器写回。<code>MemToReg</code> 决定写回数据来自内存还是 ALU,<code>RegWrite</code> 决定是否真的写寄存器:</p>
+<pre class="code-block" data-lang="text"><code>WB 阶段:
+alu_result ----\
+               MUX(MemToReg) ----&gt; RegFile.write_data
+mem_data ------/
+
+rd, RegWrite --------------------&gt; RegFile</code></pre>
+<p>把上面的五段压缩成标准名字,就是 IF、ID、EX、MEM、WB:</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">阶段</th><th style="text-align:left">名称</th><th style="text-align:left">输入寄存器</th><th style="text-align:left">本阶段组合逻辑</th><th style="text-align:left">输出寄存器</th></tr></thead><tbody><tr><td style="text-align:left">IF</td><td style="text-align:left">Instruction Fetch</td><td style="text-align:left">PC</td><td style="text-align:left">指令内存读取、<code>PC + 4</code></td><td style="text-align:left">IF/ID</td></tr><tr><td style="text-align:left">ID</td><td style="text-align:left">Instruction Decode</td><td style="text-align:left">IF/ID</td><td style="text-align:left">解码、寄存器堆读取、立即数生成、控制信号生成</td><td style="text-align:left">ID/EX</td></tr><tr><td style="text-align:left">EX</td><td style="text-align:left">Execute</td><td style="text-align:left">ID/EX</td><td style="text-align:left">ALU 运算、分支比较、分支目标计算</td><td style="text-align:left">EX/MEM</td></tr><tr><td style="text-align:left">MEM</td><td style="text-align:left">Memory Access</td><td style="text-align:left">EX/MEM</td><td style="text-align:left">数据内存读写</td><td style="text-align:left">MEM/WB</td></tr><tr><td style="text-align:left">WB</td><td style="text-align:left">Write Back</td><td style="text-align:left">MEM/WB</td><td style="text-align:left">选择 ALU 或内存结果,写寄存器堆</td><td style="text-align:left">无</td></tr></tbody></table></div>
+<p>流水线寄存器的保存内容也由这条交接关系决定,而不是任意选择:</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">寄存器</th><th style="text-align:left">保存字段</th></tr></thead><tbody><tr><td style="text-align:left">IF/ID</td><td style="text-align:left"><code>PC</code>、<code>PC+4</code>、<code>instruction</code></td></tr><tr><td style="text-align:left">ID/EX</td><td style="text-align:left"><code>PC</code>、<code>PC+4</code>、<code>read_data1</code>、<code>read_data2</code>、<code>imm</code>、<code>rs1</code>、<code>rs2</code>、<code>rd</code>、EX/MEM/WB 控制信号</td></tr><tr><td style="text-align:left">EX/MEM</td><td style="text-align:left"><code>branch_target</code>、<code>Zero</code>、<code>alu_result</code>、<code>store_data</code>、<code>rd</code>、MEM/WB 控制信号</td></tr><tr><td style="text-align:left">MEM/WB</td><td style="text-align:left"><code>mem_data</code>、<code>alu_result</code>、<code>rd</code>、<code>MemToReg</code>、<code>RegWrite</code></td></tr></tbody></table></div>
+<p>控制信号也必须跟着指令向后流动。例如第 4 周期可能同时有四条不同指令分别在 ID、EX、MEM、WB 阶段;WB 阶段要不要写寄存器,得看正在 WB 的那条指令自己的 <code>RegWrite</code>,不能看 ID 阶段新解码出来的 <code>RegWrite</code>。</p>
+<h2 id="32-流水线时空图与三种冒险"><a class="heading-anchor" href="#32-流水线时空图与三种冒险" aria-label="Link to section">#</a>3.2 流水线时空图与三种冒险</h2>
+<p>五条互不依赖的指令重叠执行:</p>
+<pre class="code-block" data-lang="text"><code>I1: add  x5,  x6,  x7
+I2: add  x8,  x9,  x10
+I3: addi x11, x12, 1
+I4: sub  x13, x14, x15
+I5: add  x16, x17, x18</code></pre>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">指令/周期</th><th style="text-align:left">1</th><th style="text-align:left">2</th><th style="text-align:left">3</th><th style="text-align:left">4</th><th style="text-align:left">5</th><th style="text-align:left">6</th><th style="text-align:left">7</th><th style="text-align:left">8</th><th style="text-align:left">9</th></tr></thead><tbody><tr><td style="text-align:left"><code>I1</code></td><td style="text-align:left">IF</td><td style="text-align:left">ID</td><td style="text-align:left">EX</td><td style="text-align:left">MEM</td><td style="text-align:left">WB</td><td style="text-align:left"></td><td style="text-align:left"></td><td style="text-align:left"></td><td style="text-align:left"></td></tr><tr><td style="text-align:left"><code>I2</code></td><td style="text-align:left"></td><td style="text-align:left">IF</td><td style="text-align:left">ID</td><td style="text-align:left">EX</td><td style="text-align:left">MEM</td><td style="text-align:left">WB</td><td style="text-align:left"></td><td style="text-align:left"></td><td style="text-align:left"></td></tr><tr><td style="text-align:left"><code>I3</code></td><td style="text-align:left"></td><td style="text-align:left"></td><td style="text-align:left">IF</td><td style="text-align:left">ID</td><td style="text-align:left">EX</td><td style="text-align:left">MEM</td><td style="text-align:left">WB</td><td style="text-align:left"></td><td style="text-align:left"></td></tr><tr><td style="text-align:left"><code>I4</code></td><td style="text-align:left"></td><td style="text-align:left"></td><td style="text-align:left"></td><td style="text-align:left">IF</td><td style="text-align:left">ID</td><td style="text-align:left">EX</td><td style="text-align:left">MEM</td><td style="text-align:left">WB</td><td style="text-align:left"></td></tr><tr><td style="text-align:left"><code>I5</code></td><td style="text-align:left"></td><td style="text-align:left"></td><td style="text-align:left"></td><td style="text-align:left"></td><td style="text-align:left">IF</td><td style="text-align:left">ID</td><td style="text-align:left">EX</td><td style="text-align:left">MEM</td><td style="text-align:left">WB</td></tr></tbody></table></div>
+<p>第 5 周期结束时 <code>I1</code> 写回,此后每个周期都有一条指令完成。这张理想图会被三类情况打破。</p>
+<h3 id="结构冒险"><a class="heading-anchor" href="#结构冒险" aria-label="Link to section">#</a>结构冒险</h3>
+<pre class="code-block" data-lang="text"><code>I1: lw   x5, 0(x6)
+I2: add  x7, x8, x9
+I3: sub  x10, x11, x12
+I4: addi x13, x14, 1</code></pre>
+<p>若指令内存和数据内存共用单端口存储器,<code>I1</code> 第 4 周期在 MEM 要读 <code>Reg[6]+0</code>,<code>I4</code> 同一周期在 IF 要取指令:</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">指令/周期</th><th style="text-align:left">1</th><th style="text-align:left">2</th><th style="text-align:left">3</th><th style="text-align:left">4</th><th style="text-align:left">5</th><th style="text-align:left">6</th></tr></thead><tbody><tr><td style="text-align:left"><code>I1: lw</code></td><td style="text-align:left">IF</td><td style="text-align:left">ID</td><td style="text-align:left">EX</td><td style="text-align:left">MEM(读数据)</td><td style="text-align:left">WB</td><td style="text-align:left"></td></tr><tr><td style="text-align:left"><code>I2: add</code></td><td style="text-align:left"></td><td style="text-align:left">IF</td><td style="text-align:left">ID</td><td style="text-align:left">EX</td><td style="text-align:left">MEM</td><td style="text-align:left">WB</td></tr><tr><td style="text-align:left"><code>I3: sub</code></td><td style="text-align:left"></td><td style="text-align:left"></td><td style="text-align:left">IF</td><td style="text-align:left">ID</td><td style="text-align:left">EX</td><td style="text-align:left">MEM</td></tr><tr><td style="text-align:left"><code>I4: addi</code></td><td style="text-align:left"></td><td style="text-align:left"></td><td style="text-align:left"></td><td style="text-align:left">IF(取指)</td><td style="text-align:left">ID</td><td style="text-align:left">EX</td></tr></tbody></table></div>
+<p>第 4 周期,<code>I1</code> 要用这个端口读数据,<code>I4</code> 同时要用它取指令——单端口存储器每周期只能响应一个请求,这两个请求撞在了一起。解决办法是把指令存储和数据存储分成两块独立硬件,让 IF 和 MEM 各用各的端口。</p>
+<h3 id="控制冒险"><a class="heading-anchor" href="#控制冒险" aria-label="Link to section">#</a>控制冒险</h3>
+<pre class="code-block" data-lang="text"><code>I1: beq  x5, x6, 16
+I2: add  x7, x8, x9
+I3: sub  x10, x11, x12</code></pre>
+<p>设 <code>x5 = x6</code>,分支应跳到 <code>PC+16</code>。但比较结果要到 EX 阶段才出来,此时 <code>I2</code>、<code>I3</code> 已经按顺序地址被取入:</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:right">周期</th><th style="text-align:left"><code>I1</code></th><th style="text-align:left"><code>I2</code></th><th style="text-align:left"><code>I3</code></th><th style="text-align:left">发生的事</th></tr></thead><tbody><tr><td style="text-align:right">1</td><td style="text-align:left">IF</td><td style="text-align:left"></td><td style="text-align:left"></td><td style="text-align:left">取 <code>beq</code></td></tr><tr><td style="text-align:right">2</td><td style="text-align:left">ID</td><td style="text-align:left">IF</td><td style="text-align:left"></td><td style="text-align:left">顺序取入 <code>I2</code></td></tr><tr><td style="text-align:right">3</td><td style="text-align:left">EX</td><td style="text-align:left">ID</td><td style="text-align:left">IF</td><td style="text-align:left">比较得知分支成立;<code>I2</code>、<code>I3</code> 走错了路</td></tr><tr><td style="text-align:right">4</td><td style="text-align:left">MEM</td><td style="text-align:left">flush</td><td style="text-align:left">flush</td><td style="text-align:left">PC 改为分支目标</td></tr></tbody></table></div>
+<p><code>I2</code>、<code>I3</code> 被清空成 bubble,不允许写任何状态。</p>
+<h3 id="数据冒险"><a class="heading-anchor" href="#数据冒险" aria-label="Link to section">#</a>数据冒险</h3>
+<pre class="code-block" data-lang="text"><code>I1: add x5, x6, x7    # x5 = 42
+I2: sub x8, x5, x9    # 依赖 x5</code></pre>
+<p><code>I2</code> 需要读 <code>x5</code>,但 <code>I1</code> 的结果还没写回。</p>
+<h2 id="33-数据冒险的处理"><a class="heading-anchor" href="#33-数据冒险的处理" aria-label="Link to section">#</a>3.3 数据冒险的处理</h2>
+<p>设 <code>x6 = 20</code>、<code>x7 = 22</code>、<code>x9 = 2</code>,正确结果应是 <code>x5 = 42</code>、<code>x8 = 40</code>。什么都不做:</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">指令/周期</th><th style="text-align:left">1</th><th style="text-align:left">2</th><th style="text-align:left">3</th><th style="text-align:left">4</th><th style="text-align:left">5</th><th style="text-align:left">6</th></tr></thead><tbody><tr><td style="text-align:left"><code>I1: add x5,x6,x7</code></td><td style="text-align:left">IF</td><td style="text-align:left">ID</td><td style="text-align:left">EX</td><td style="text-align:left">MEM</td><td style="text-align:left">WB</td><td style="text-align:left"></td></tr><tr><td style="text-align:left"><code>I2: sub x8,x5,x9</code></td><td style="text-align:left"></td><td style="text-align:left">IF</td><td style="text-align:left">ID</td><td style="text-align:left">EX</td><td style="text-align:left">MEM</td><td style="text-align:left">WB</td></tr></tbody></table></div>
+<p>第 3 周期 <code>I2</code> 在 ID 读 <code>x5</code>,但 <code>I1</code> 的 <code>42</code> 要到第 5 周期 WB 才写入寄存器堆。若 <code>x5</code> 的旧值是 <code>0</code>,<code>I2</code> 会算出错误的 <code>x8 = -2</code>。</p>
+<h3 id="暂停"><a class="heading-anchor" href="#暂停" aria-label="Link to section">#</a>暂停</h3>
+<p>最直接的办法是让 <code>I2</code> 原地等着,等 <code>I1</code> 真的把数据写回去再往下走:</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">指令/周期</th><th style="text-align:left">1</th><th style="text-align:left">2</th><th style="text-align:left">3</th><th style="text-align:left">4</th><th style="text-align:left">5</th><th style="text-align:left">6</th><th style="text-align:left">7</th><th style="text-align:left">8</th></tr></thead><tbody><tr><td style="text-align:left"><code>I1: add x5,x6,x7</code></td><td style="text-align:left">IF</td><td style="text-align:left">ID</td><td style="text-align:left">EX</td><td style="text-align:left">MEM</td><td style="text-align:left">WB</td><td style="text-align:left"></td><td style="text-align:left"></td><td style="text-align:left"></td></tr><tr><td style="text-align:left"><code>I2: sub x8,x5,x9</code></td><td style="text-align:left"></td><td style="text-align:left">IF</td><td style="text-align:left">ID(停)</td><td style="text-align:left">ID(停)</td><td style="text-align:left">ID</td><td style="text-align:left">EX</td><td style="text-align:left">MEM</td><td style="text-align:left">WB</td></tr><tr><td style="text-align:left">EX 中的 bubble</td><td style="text-align:left"></td><td style="text-align:left"></td><td style="text-align:left">bubble</td><td style="text-align:left">bubble</td><td style="text-align:left"></td><td style="text-align:left"></td><td style="text-align:left"></td><td style="text-align:left"></td></tr></tbody></table></div>
+<p>第 3、4 周期里,控制单元禁用 PC 和 IF/ID 的写使能,ID/EX 的控制信号清零,<code>I2</code> 就这样在 ID 白等两拍。等到第 5 周期 <code>I1</code> 把 <code>x5 = 42</code> 写进去,<code>I2</code> 才拿着正确值继续往下走。代价很直接:流水线空转了两个周期,吞吐量因此打了折扣。</p>
+<h3 id="转发"><a class="heading-anchor" href="#转发" aria-label="Link to section">#</a>转发</h3>
+<p>暂停的问题是白白浪费周期,而 <code>I1</code> 的结果其实早在 EX 阶段结束时就已经算出来了,只是还躺在 EX/MEM 寄存器里没写进寄存器堆。转发就是绕开寄存器堆,把这个值直接接回 EX 阶段的 ALU 输入:</p>
+<pre class="code-block" data-lang="text"><code>                      +-------------------+
+ID/EX.read_data1 ----&gt;| ForwardA MUX       |----&gt; ALU 输入 A
+EX/MEM.alu_result ----&gt;|                   |
+MEM/WB.write_data ----&gt;|                   |
+                      +-------------------+
+
+                      +-------------------+
+ID/EX.read_data2 ----&gt;| ForwardB MUX       |----&gt; ALU 输入 B
+EX/MEM.alu_result ----&gt;|                   |
+MEM/WB.write_data ----&gt;|                   |
+                      +-------------------+</code></pre>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">指令/周期</th><th style="text-align:left">1</th><th style="text-align:left">2</th><th style="text-align:left">3</th><th style="text-align:left">4</th><th style="text-align:left">5</th><th style="text-align:left">6</th></tr></thead><tbody><tr><td style="text-align:left"><code>I1: add x5,x6,x7</code></td><td style="text-align:left">IF</td><td style="text-align:left">ID</td><td style="text-align:left">EX(42)</td><td style="text-align:left">MEM</td><td style="text-align:left">WB</td><td style="text-align:left"></td></tr><tr><td style="text-align:left"><code>I2: sub x8,x5,x9</code></td><td style="text-align:left"></td><td style="text-align:left">IF</td><td style="text-align:left">ID</td><td style="text-align:left">EX(转发 42)</td><td style="text-align:left">MEM</td><td style="text-align:left">WB</td></tr></tbody></table></div>
+<p>第 4 周期,硬件比较 <code>EX/MEM.rd</code> 和 <code>ID/EX.rs1</code>,发现两者都是 5,ForwardA 就选中 EX/MEM 里的 42 送进 ALU,<code>I2</code> 当场算出 <code>42 - 2 = 40</code>。这一次完全不需要暂停,因为数据在 <code>I2</code> 用到之前就已经&quot;提前&quot;送到位了。</p>
+<p>但加载指令有一种转发也救不了的情况:</p>
+<pre class="code-block" data-lang="text"><code>I1: lw   x5, 0(x6)
+I2: add  x7, x5, x8</code></pre>
+<p>问题出在时间差上——<code>I1</code> 的数据要等到第 4 周期 MEM 阶段末尾才从内存读出来,而 <code>I2</code> 同一周期就已经要在 EX 用 <code>x5</code>,这时 EX/MEM 里压根还没有内存数据,无从转发。硬件只能先让 <code>I2</code> 停一拍,等数据落进 MEM/WB,再从那里转发过去:</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">指令/周期</th><th style="text-align:left">1</th><th style="text-align:left">2</th><th style="text-align:left">3</th><th style="text-align:left">4</th><th style="text-align:left">5</th><th style="text-align:left">6</th><th style="text-align:left">7</th></tr></thead><tbody><tr><td style="text-align:left"><code>I1: lw</code></td><td style="text-align:left">IF</td><td style="text-align:left">ID</td><td style="text-align:left">EX</td><td style="text-align:left">MEM(读数据)</td><td style="text-align:left">WB</td><td style="text-align:left"></td><td style="text-align:left"></td></tr><tr><td style="text-align:left"><code>I2: add</code></td><td style="text-align:left"></td><td style="text-align:left">IF</td><td style="text-align:left">ID</td><td style="text-align:left">ID(停)</td><td style="text-align:left">EX(转发后计算)</td><td style="text-align:left">MEM</td><td style="text-align:left">WB</td></tr><tr><td style="text-align:left">EX 中的 bubble</td><td style="text-align:left"></td><td style="text-align:left"></td><td style="text-align:left"></td><td style="text-align:left">bubble</td><td style="text-align:left"></td><td style="text-align:left"></td><td style="text-align:left"></td></tr><tr><td style="text-align:left"><code>I2</code> 转发来源</td><td style="text-align:left"></td><td style="text-align:left"></td><td style="text-align:left"></td><td style="text-align:left"></td><td style="text-align:left">从 MEM/WB 转发</td><td style="text-align:left"></td><td style="text-align:left"></td></tr></tbody></table></div>
+<p>第 3 周期末,控制单元发现 <code>I2</code> 要用的 <code>x5</code> 正好是 <code>I1</code> 要加载的目的寄存器,于是让 <code>I2</code> 在第 4 周期继续待在 ID,同时让 EX 阶段空出一个 bubble。第 5 周期,<code>I1</code> 的加载结果已经进了 MEM/WB,<code>I2</code> 从这里拿到值并在 EX 完成计算。</p>
+<h2 id="34-顺序流水线的限制"><a class="heading-anchor" href="#34-顺序流水线的限制" aria-label="Link to section">#</a>3.4 顺序流水线的限制</h2>
+<pre class="code-block" data-lang="text"><code>I1: lw   x5, 0(x6)
+I2: add  x7, x5, x8       # 依赖 I1,必须等待
+I3: add  x9, x10, x11     # 与 I1、I2 无关,寄存器早已就绪</code></pre>
+<p>顺序流水线按取指顺序处理指令:<code>I2</code> 因为依赖 <code>x5</code> 必须暂停,而排在它后面的 <code>I3</code> 即使两个源寄存器 <code>x10</code>、<code>x11</code> 都已就绪,也必须跟着停在 IF/ID,不能提前进入 EX。</p>
+<p>顺序流水线把&quot;取指顺序&quot;和&quot;能否执行&quot;绑在了一起——<code>I3</code> 本身没有任何数据依赖,却因为排在 <code>I2</code> 后面而被无辜拖累。</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">指令/周期</th><th style="text-align:left">1</th><th style="text-align:left">2</th><th style="text-align:left">3</th><th style="text-align:left">4</th><th style="text-align:left">5</th><th style="text-align:left">6</th><th style="text-align:left">7</th><th style="text-align:left">8</th></tr></thead><tbody><tr><td style="text-align:left"><code>I1: lw x5,0(x6)</code></td><td style="text-align:left">IF</td><td style="text-align:left">ID</td><td style="text-align:left">EX</td><td style="text-align:left">MEM</td><td style="text-align:left">WB</td><td style="text-align:left"></td><td style="text-align:left"></td><td style="text-align:left"></td></tr><tr><td style="text-align:left"><code>I2: add x7,x5,x8</code></td><td style="text-align:left"></td><td style="text-align:left">IF</td><td style="text-align:left">ID</td><td style="text-align:left">ID(停)</td><td style="text-align:left">EX</td><td style="text-align:left">MEM</td><td style="text-align:left">WB</td><td style="text-align:left"></td></tr><tr><td style="text-align:left"><code>I3: add x9,x10,x11</code></td><td style="text-align:left"></td><td style="text-align:left"></td><td style="text-align:left">IF</td><td style="text-align:left">IF(被挡住)</td><td style="text-align:left">ID</td><td style="text-align:left">EX</td><td style="text-align:left">MEM</td><td style="text-align:left">WB</td></tr></tbody></table></div>
+<p><code>I3</code> 的 <code>Reg[10]</code> 和 <code>Reg[11]</code> 可能从一开始就有正确值,但它没有自己的等待位置,只能占着取指/解码入口排队。顺序流水线解决了&quot;一条指令太慢&quot;的问题,但没有解决&quot;一条指令等待时是否应该挡住无关指令&quot;的问题。</p>
+        </div>
+
+        
+      <nav class="series-nav" aria-label="Lecture series navigation">
+        <div class="series-nav-slot">
+          <a class="series-nav-link" href="../../blog/ppca-riscv-lec2/">
+                  <span class="series-nav-dir">&larr; Previous</span>
+                  <span class="series-nav-title">PPCA RISC-V 讲义 02：什么是 CPU</span>
+                </a>
+        </div>
+        <div class="series-nav-slot series-nav-right">
+          <a class="series-nav-link" href="../../blog/ppca-riscv-lec4/">
+                  <span class="series-nav-dir">Next &rarr;</span>
+                  <span class="series-nav-title">PPCA RISC-V 讲义 04：Tomasulo 算法</span>
+                </a>
+        </div>
+      </nav>
+      </article>
+
+      <aside class="article-toc" aria-label="Table of contents">
+              <p class="toc-title">On this page</p>
+              <ul class="toc-list"><li class="toc-level-2"><a href="#31-五级流水线阶段">3.1 五级流水线阶段</a></li><li class="toc-level-2"><a href="#32-流水线时空图与三种冒险">3.2 流水线时空图与三种冒险</a></li><li class="toc-level-3"><a href="#结构冒险">结构冒险</a></li><li class="toc-level-3"><a href="#控制冒险">控制冒险</a></li><li class="toc-level-3"><a href="#数据冒险">数据冒险</a></li><li class="toc-level-2"><a href="#33-数据冒险的处理">3.3 数据冒险的处理</a></li><li class="toc-level-3"><a href="#暂停">暂停</a></li><li class="toc-level-3"><a href="#转发">转发</a></li><li class="toc-level-2"><a href="#34-顺序流水线的限制">3.4 顺序流水线的限制</a></li></ul>
+            </aside>
+    </div>
+  
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-left">
+        <span>&copy; 2026 Yuetian Wang</span>
+        <span class="footer-sep" aria-hidden="true">&middot;</span>
+        <a href="../../feed.xml">Atom Feed</a>
+        <span class="footer-sep" aria-hidden="true">&middot;</span>
+        <a href="../../vault/">Flag Vault</a>
+      </div>
+      <span>Last updated December 2026</span>
+    </div>
+  </footer>
+
+  
+  <script src="../../assets/site.js"></script>
+</body>
+</html>

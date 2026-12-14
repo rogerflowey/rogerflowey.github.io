@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en" data-base="../..">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Building a Zero-Framework Academic Site with an Encrypted Flag Vault — Yuetian Wang</title>
+  <meta name="description" content="Notes on refactoring my personal homepage into a multi-page static site with Markdown lecture notes, an RSS feed, and a client-side AES-256-GCM Flag Vault." />
+  <meta name="author" content="Yuetian Wang" />
+  <link rel="canonical" href="https://rogerflowey.github.io/blog/hello-world/" />
+  <link rel="icon" type="image/svg+xml" href="../../favicon.svg" />
+  <link rel="alternate" type="application/atom+xml" title="Yuetian Wang — Blog &amp; Notes" href="../../feed.xml" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Building a Zero-Framework Academic Site with an Encrypted Flag Vault — Yuetian Wang" />
+  <meta property="og:description" content="Notes on refactoring my personal homepage into a multi-page static site with Markdown lecture notes, an RSS feed, and a client-side AES-256-GCM Flag Vault." />
+  <meta property="og:url" content="https://rogerflowey.github.io/blog/hello-world/" />
+
+  <link rel="stylesheet" href="../../assets/styles.css" />
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("theme");
+        if (saved === "light" || saved === "dark" || saved === "phosphor") {
+          document.documentElement.setAttribute("data-theme", saved);
+        }
+      } catch (e) {}
+    })();
+  </script>
+  
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true">YW</span>
+        <span>Yuetian Wang</span>
+      </a>
+      <div class="nav-right">
+        <nav aria-label="Primary">
+          <ul class="nav-links">
+            <li><a href="../../">Home</a></li><li><a href="../../projects/">Research &amp; Projects</a></li><li><a href="../../blog/" aria-current="page" class="active">Blog &amp; Notes</a></li><li><a href="../../vault/">Vault<span class="nav-vault-dot" data-vault-nav-dot aria-hidden="true"></span></a></li>
+          </ul>
+        </nav>
+        <button
+          type="button"
+          class="theme-toggle"
+          id="theme-toggle"
+          aria-label="Toggle color theme"
+          title="Toggle color theme"
+        >
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" /></svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="5" /><line x1="12" y1="1" x2="12" y2="3" /><line x1="12" y1="21" x2="12" y2="23" /><line x1="4.22" y1="4.22" x2="5.64" y2="5.64" /><line x1="18.36" y1="18.36" x2="19.78" y2="19.78" /><line x1="1" y1="12" x2="3" y2="12" /><line x1="21" y1="12" x2="23" y2="12" /><line x1="4.22" y1="19.78" x2="5.64" y2="18.36" /><line x1="18.36" y1="5.64" x2="19.78" y2="4.22" /></svg>
+          <svg class="icon-terminal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5" /><line x1="12" y1="19" x2="20" y2="19" /></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top" class="container container-wide">
+    
+    <div class="article-shell has-toc">
+      <article class="article-main" lang="en">
+        <div class="article-back">
+          <a href="../../blog/">&larr; Back to Blog &amp; Notes</a>
+        </div>
+
+        <header class="article-header">
+          <div class="article-meta-row">
+            <span class="mini-badge">Blog</span>
+            <time datetime="2026-12-08">Dec 8, 2026</time>
+            <span>&middot;</span>
+            <span>1 min read</span>
+          </div>
+          <h1>Building a Zero-Framework Academic Site with an Encrypted Flag Vault</h1>
+          <p class="article-summary">Notes on refactoring my personal homepage into a multi-page static site with Markdown lecture notes, an RSS feed, and a client-side AES-256-GCM Flag Vault.</p>
+          <div class="article-actions">
+            
+            <ul class="tag-row inline-tags"><li>Web</li><li>Systems</li><li>Cryptography</li><li>Meta</li></ul>
+          </div>
+        </header>
+
+        <details class="toc-mobile">
+                <summary>On this page (3 sections)</summary>
+                <ul class="toc-list"><li class="toc-level-2"><a href="#why-stay-zero-framework">Why stay zero-framework?</a></li><li class="toc-level-2"><a href="#lecture-notes-online">Lecture notes online</a></li><li class="toc-level-2"><a href="#how-the-flag-vault-works">How the Flag Vault works</a></li></ul>
+              </details>
+
+        <div class="prose">
+          <p>I recently reorganized my homepage from a single HTML document into a small multi-page static site: a focused overview on the landing page, a filterable <a href="../../projects/">Research &amp; Projects</a> archive, a <a href="../">Blog &amp; Lecture Notes</a> section, and an interactive <a href="../../vault/">Flag Vault</a>.</p>
+<h2 id="why-stay-zero-framework"><a class="heading-anchor" href="#why-stay-zero-framework" aria-label="Link to section">#</a>Why stay zero-framework?</h2>
+<p>An academic homepage should load fast, remain readable years later, and never break because a JavaScript ecosystem upgraded three major versions behind your back. Everything here compiles from plain Markdown and JSON using a small zero-dependency Node script (<code>scripts/build.mjs</code>) directly into static HTML and CSS—no runtime framework, no third-party tracker, and zero external CDN requirements.</p>
+<h2 id="lecture-notes-online"><a class="heading-anchor" href="#lecture-notes-online" aria-label="Link to section">#</a>Lecture notes online</h2>
+<p>Over Summer 2026 I served as a TA for SJTU&#39;s PPCA <em>RISC-V CPU Simulator</em> project and wrote four introductory lecture notes walking from combinational logic and clocks all the way to single-cycle datapaths, five-stage pipelining, and Tomasulo&#39;s out-of-order algorithm. All four notes are now readable directly in the browser under <strong>Lecture Notes</strong>, alongside downloadable Beamer PDF slides.</p>
+<h2 id="how-the-flag-vault-works"><a class="heading-anchor" href="#how-the-flag-vault-works" aria-label="Link to section">#</a>How the Flag Vault works</h2>
+<p>I wanted a small interactive corner on the site that reflects my interest in systems security and CTF Pwn—where entering a <code>flag{...}</code> unlocks hidden cards, notes, or themes.</p>
+<p>Because GitHub Pages serves static files publicly, naively checking <code>if (input === &quot;flag{...}&quot;)</code> in JavaScript would leak both the flag and the hidden content in <code>view-source:</code>. Instead, each vault entry is sealed at build time with <strong>PBKDF2-SHA256</strong> and <strong>AES-256-GCM</strong>:</p>
+<pre class="code-block" data-lang="text"><code>flag{...} + random 16B salt
+   │
+   ▼  PBKDF2-HMAC-SHA256 (100,000 iterations)
+256-bit AES key + 12B IV
+   │
+   ▼  Web Crypto AES-256-GCM decrypt + tag verify
+plaintext secret payload (HTML / theme unlock)</code></pre>
+<p>Only the ciphertext, salt, IV, and challenge prompts are committed to the repository—never plaintext answers, friend links, or hidden posts. Unlocking an answer can pop up a reply, jump to a friend&#39;s site, or decrypt hidden blog posts straight into Blog &amp; Notes.</p>
+<p>If you&#39;re curious, head over to the <a href="../../vault/">Flag Vault</a> and start with <strong>Who am I?</strong>.</p>
+        </div>
+
+        
+      </article>
+
+      <aside class="article-toc" aria-label="Table of contents">
+              <p class="toc-title">On this page</p>
+              <ul class="toc-list"><li class="toc-level-2"><a href="#why-stay-zero-framework">Why stay zero-framework?</a></li><li class="toc-level-2"><a href="#lecture-notes-online">Lecture notes online</a></li><li class="toc-level-2"><a href="#how-the-flag-vault-works">How the Flag Vault works</a></li></ul>
+            </aside>
+    </div>
+  
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-left">
+        <span>&copy; 2026 Yuetian Wang</span>
+        <span class="footer-sep" aria-hidden="true">&middot;</span>
+        <a href="../../feed.xml">Atom Feed</a>
+        <span class="footer-sep" aria-hidden="true">&middot;</span>
+        <a href="../../vault/">Flag Vault</a>
+      </div>
+      <span>Last updated December 2026</span>
+    </div>
+  </footer>
+
+  
+  <script src="../../assets/site.js"></script>
+</body>
+</html>

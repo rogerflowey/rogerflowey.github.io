@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="zh-Hans" data-base="../..">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PPCA RISC-V 讲义 01：什么是硬件 — Yuetian Wang</title>
+  <meta name="description" content="从软件控制流切换到硬件信号传播视角：组合逻辑、MUX 分支映射、循环展开边界，以及寄存器与时钟构成的时序状态模型。" />
+  <meta name="author" content="Yuetian Wang" />
+  <link rel="canonical" href="https://rogerflowey.github.io/blog/ppca-riscv-lec1/" />
+  <link rel="icon" type="image/svg+xml" href="../../favicon.svg" />
+  <link rel="alternate" type="application/atom+xml" title="Yuetian Wang — Blog &amp; Notes" href="../../feed.xml" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="PPCA RISC-V 讲义 01：什么是硬件 — Yuetian Wang" />
+  <meta property="og:description" content="从软件控制流切换到硬件信号传播视角：组合逻辑、MUX 分支映射、循环展开边界，以及寄存器与时钟构成的时序状态模型。" />
+  <meta property="og:url" content="https://rogerflowey.github.io/blog/ppca-riscv-lec1/" />
+
+  <link rel="stylesheet" href="../../assets/styles.css" />
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("theme");
+        if (saved === "light" || saved === "dark" || saved === "phosphor") {
+          document.documentElement.setAttribute("data-theme", saved);
+        }
+      } catch (e) {}
+    })();
+  </script>
+  
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true">YW</span>
+        <span>Yuetian Wang</span>
+      </a>
+      <div class="nav-right">
+        <nav aria-label="Primary">
+          <ul class="nav-links">
+            <li><a href="../../">Home</a></li><li><a href="../../projects/">Research &amp; Projects</a></li><li><a href="../../blog/" aria-current="page" class="active">Blog &amp; Notes</a></li><li><a href="../../vault/">Vault<span class="nav-vault-dot" data-vault-nav-dot aria-hidden="true"></span></a></li>
+          </ul>
+        </nav>
+        <button
+          type="button"
+          class="theme-toggle"
+          id="theme-toggle"
+          aria-label="Toggle color theme"
+          title="Toggle color theme"
+        >
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" /></svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="5" /><line x1="12" y1="1" x2="12" y2="3" /><line x1="12" y1="21" x2="12" y2="23" /><line x1="4.22" y1="4.22" x2="5.64" y2="5.64" /><line x1="18.36" y1="18.36" x2="19.78" y2="19.78" /><line x1="1" y1="12" x2="3" y2="12" /><line x1="21" y1="12" x2="23" y2="12" /><line x1="4.22" y1="19.78" x2="5.64" y2="18.36" /><line x1="18.36" y1="5.64" x2="19.78" y2="4.22" /></svg>
+          <svg class="icon-terminal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5" /><line x1="12" y1="19" x2="20" y2="19" /></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top" class="container container-wide">
+    
+    <div class="article-shell has-toc">
+      <article class="article-main" lang="zh-Hans">
+        <div class="article-back">
+          <a href="../../blog/">&larr; Back to Blog &amp; Notes</a>
+        </div>
+
+        <header class="article-header">
+          <div class="article-meta-row">
+            <span class="mini-badge">Lecture Notes</span>
+            <time datetime="2026-07-25">Jul 25, 2026</time>
+            <span>&middot;</span>
+            <span>6 min read</span>
+          </div>
+          <h1>PPCA RISC-V 讲义 01：什么是硬件</h1>
+          <p class="article-summary">从软件控制流切换到硬件信号传播视角：组合逻辑、MUX 分支映射、循环展开边界，以及寄存器与时钟构成的时序状态模型。</p>
+          <div class="article-actions">
+            <a class="link-pill link-pill-accent" href="../../assets/notes/ppca-riscv-lec1.pdf" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" y1="15" x2="12" y2="3" /></svg><span>Download Slides (PDF)</span></a>
+            <ul class="tag-row inline-tags"><li>Hardware</li><li>Digital Logic</li><li>PPCA</li></ul>
+          </div>
+        </header>
+
+        <details class="toc-mobile">
+                <summary>On this page (7 sections)</summary>
+                <ul class="toc-list"><li class="toc-level-2"><a href="#11-软件与硬件的执行模型对比">1.1 软件与硬件的执行模型对比</a></li><li class="toc-level-2"><a href="#12-组合逻辑硬件里的纯函数">1.2 组合逻辑:硬件里的&quot;纯函数&quot;</a></li><li class="toc-level-2"><a href="#13-硬件如何处理-if-分支">1.3 硬件如何处理 if 分支</a></li><li class="toc-level-2"><a href="#14-组合逻辑的边界为什么循环不能直接映射">1.4 组合逻辑的边界:为什么循环不能直接映射</a></li><li class="toc-level-2"><a href="#15-寄存器与时钟硬件记忆的唯一来源">1.5 寄存器与时钟:硬件记忆的唯一来源</a></li><li class="toc-level-2"><a href="#16-时序逻辑-组合逻辑-寄存器">1.6 时序逻辑 = 组合逻辑 + 寄存器</a></li><li class="toc-level-2"><a href="#小结">小结</a></li></ul>
+              </details>
+
+        <div class="prose">
+          <h2 id="11-软件与硬件的执行模型对比"><a class="heading-anchor" href="#11-软件与硬件的执行模型对比" aria-label="Link to section">#</a>1.1 软件与硬件的执行模型对比</h2>
+<p>软件程序是一串按顺序推进的操作。程序计数器 PC 指向当前指令,完成后指向下一条:</p>
+<pre class="code-block" data-lang="text"><code>x &lt;- input()
+y &lt;- x + 1
+z &lt;- y * 2</code></pre>
+<div class="table-wrap"><table><thead><tr><th style="text-align:right">时刻</th><th style="text-align:left">PC 指向</th><th style="text-align:left">当前操作</th><th style="text-align:left">结果</th></tr></thead><tbody><tr><td style="text-align:right">T0</td><td style="text-align:left">第 1 行</td><td style="text-align:left">读取输入</td><td style="text-align:left">得到 <code>x</code></td></tr><tr><td style="text-align:right">T1</td><td style="text-align:left">第 2 行</td><td style="text-align:left">计算 <code>x + 1</code></td><td style="text-align:left">得到 <code>y</code></td></tr><tr><td style="text-align:right">T2</td><td style="text-align:left">第 3 行</td><td style="text-align:left">计算 <code>y * 2</code></td><td style="text-align:left">得到 <code>z</code></td></tr></tbody></table></div>
+<p>关键是&quot;先后&quot;:当前操作完成后,下一条才成为当前操作。</p>
+<p>硬件不是一串等待执行的语句,而是一组已经存在并相互连接的部件:</p>
+<pre class="code-block" data-lang="text"><code>input ----[ 加 1 ]----[ 乘 2 ]---- output</code></pre>
+<p>输入变化后,信号沿连接关系传播。加法部件和乘法部件同时存在,各自根据当前输入产生输出——它们不是被 PC 逐个调用的函数。可以想象水管网络:水龙头一开,水立刻流向所有连通的管道,不需要谁去&quot;调用&quot;哪根管子。</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">问题</th><th style="text-align:left">软件</th><th style="text-align:left">硬件</th></tr></thead><tbody><tr><td style="text-align:left">什么在推进</td><td style="text-align:left">PC 和控制流</td><td style="text-align:left">信号在连接关系中传播</td></tr><tr><td style="text-align:left">基本单位</td><td style="text-align:left">指令、语句、函数调用</td><td style="text-align:left">部件、输入、输出、连接</td></tr><tr><td style="text-align:left">先后关系</td><td style="text-align:left">一条指令完成后再转向下一条</td><td style="text-align:left">独立部件可以同时计算</td></tr><tr><td style="text-align:left">分支</td><td style="text-align:left">选择下一条执行路径</td><td style="text-align:left">选择哪一路结果送入后续部件</td></tr><tr><td style="text-align:left">资源</td><td style="text-align:left">同一段代码可以任意复用</td><td style="text-align:left">并行使用的部件需要同时存在</td></tr></tbody></table></div>
+<p>硬件中的并行不是&quot;同一条指令被更快执行&quot;,而是多个计算关系本来就同时存在。</p>
+<h2 id="12-组合逻辑硬件里的纯函数"><a class="heading-anchor" href="#12-组合逻辑硬件里的纯函数" aria-label="Link to section">#</a>1.2 组合逻辑:硬件里的&quot;纯函数&quot;</h2>
+<p>组合逻辑是一个没有记忆的输入输出函数,<code>output = f(input)</code>。同一组输入永远得到同一组输出,不依赖过去。但硬件中的组合逻辑不是&quot;被调用后才计算&quot;——只要输入存在,计算关系就持续存在。</p>
+<p>组合逻辑的基础是逻辑门。比如一条 1 位的 AND 门有两个输入 <code>a</code>、<code>b</code>,输出只由当前输入决定:</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:right"><code>a</code></th><th style="text-align:right"><code>b</code></th><th style="text-align:right"><code>a AND b</code></th></tr></thead><tbody><tr><td style="text-align:right">0</td><td style="text-align:right">0</td><td style="text-align:right">0</td></tr><tr><td style="text-align:right">0</td><td style="text-align:right">1</td><td style="text-align:right">0</td></tr><tr><td style="text-align:right">1</td><td style="text-align:right">0</td><td style="text-align:right">0</td></tr><tr><td style="text-align:right">1</td><td style="text-align:right">1</td><td style="text-align:right">1</td></tr></tbody></table></div>
+<p><strong>例子:2 选 1 MUX</strong></p>
+<pre class="code-block" data-lang="text"><code>input_0 --------+
+                |
+input_1 --------+----[ MUX ]---- output
+                |
+select ---------+</code></pre>
+<p>约定 <code>select = 0</code> 时选择 <code>input_0</code>,<code>select = 1</code> 时选择 <code>input_1</code>。这个 MUX 可以由几个逻辑门拼出来:</p>
+<div class="math-block" role="math">output = (¬ select ∧ input<sub>0</sub>) ∨ (select ∧ input<sub>1</sub>)</div>
+<div class="table-wrap"><table><thead><tr><th style="text-align:right"><code>select</code></th><th style="text-align:right"><code>input_0</code></th><th style="text-align:right"><code>input_1</code></th><th style="text-align:right"><code>output</code></th></tr></thead><tbody><tr><td style="text-align:right">0</td><td style="text-align:right">1</td><td style="text-align:right">0</td><td style="text-align:right">1</td></tr><tr><td style="text-align:right">0</td><td style="text-align:right">0</td><td style="text-align:right">1</td><td style="text-align:right">0</td></tr><tr><td style="text-align:right">1</td><td style="text-align:right">1</td><td style="text-align:right">0</td><td style="text-align:right">0</td></tr><tr><td style="text-align:right">1</td><td style="text-align:right">0</td><td style="text-align:right">1</td><td style="text-align:right">1</td></tr></tbody></table></div>
+<h2 id="13-硬件如何处理-if-分支"><a class="heading-anchor" href="#13-硬件如何处理-if-分支" aria-label="Link to section">#</a>1.3 硬件如何处理 if 分支</h2>
+<p>软件的分支是控制流,只执行满足条件的那一条路径:</p>
+<pre class="code-block" data-lang="text"><code>if cond:
+    result = a + b
+else:
+    result = a * b</code></pre>
+<p>硬件的对应结构是:加法部件和乘法部件<strong>同时提前存在</strong>,输入同时送入两者,最后由 MUX 选择结果:</p>
+<pre class="code-block" data-lang="text"><code>a, b --&gt; [ 加法 ] --&gt; add_result --+
+                                     v
+                              [ MUX ] --&gt; result
+                                     ^
+a, b --&gt; [ 乘法 ] --&gt; mul_result --+
+              cond ----&gt; 控制 MUX 的选择</code></pre>
+<p><code>cond</code> 控制的是&quot;选哪个结果&quot;,不是&quot;现在才制造一个加法器&quot;或&quot;跳转到乘法代码&quot;。</p>
+<p><strong>核心边界:硬件规模由设计时的结构决定。</strong> 一个运行中的信号可以控制已有部件,但不能凭空制造一个此前不存在的部件,也不能在运行中改变连接数量。</p>
+<h2 id="14-组合逻辑的边界为什么循环不能直接映射"><a class="heading-anchor" href="#14-组合逻辑的边界为什么循环不能直接映射" aria-label="Link to section">#</a>1.4 组合逻辑的边界:为什么循环不能直接映射</h2>
+<p>在软件上,循环依赖重复使用同一段逻辑:</p>
+<pre class="code-block" data-lang="text"><code>for i = 0 ... n - 1:
+    sum = sum + a[i]</code></pre>
+<p>而在组合逻辑下,一次信号传播只能穿过已经画好的有限连接,不能根据运行时的 <code>n</code> 临时多走几遍同一块电路。</p>
+<p>如果循环次数固定为 4,组合逻辑能做的是把加法链展开成 4 个加法器:</p>
+<pre class="code-block" data-lang="text"><code>0 ----\
+      +--&gt; sum1 --\
+a[0]-/           +--&gt; sum2 --\
+          a[1]--/           +--&gt; sum3 --\
+                    a[2]--/           +--&gt; sum4
+                              a[3]--/</code></pre>
+<div class="table-wrap"><table><thead><tr><th style="text-align:right">软件循环第几次</th><th style="text-align:left">组合逻辑里对应的硬件</th></tr></thead><tbody><tr><td style="text-align:right"><code>i = 0</code></td><td style="text-align:left">第 1 个加法器</td></tr><tr><td style="text-align:right"><code>i = 1</code></td><td style="text-align:left">第 2 个加法器</td></tr><tr><td style="text-align:right"><code>i = 2</code></td><td style="text-align:left">第 3 个加法器</td></tr><tr><td style="text-align:right"><code>i = 3</code></td><td style="text-align:left">第 4 个加法器</td></tr></tbody></table></div>
+<h2 id="15-寄存器与时钟硬件记忆的唯一来源"><a class="heading-anchor" href="#15-寄存器与时钟硬件记忆的唯一来源" aria-label="Link to section">#</a>1.5 寄存器与时钟:硬件记忆的唯一来源</h2>
+<p>组合逻辑只能根据当前输入算当前输出,不会&quot;记住&quot;任何东西。要让本周期结果留到下一周期,硬件需要<strong>寄存器</strong>。</p>
+<p>时钟是周期性跳变的信号,上升沿是所有寄存器统一采样更新的节拍点:</p>
+<pre class="code-block" data-lang="text"><code>clock:  ___/---\___/---\___/---\___
+            ^       ^       ^
+         更新点   更新点   更新点</code></pre>
+<p>寄存器行为:</p>
+<ul><li>两个时钟边沿之间,输出 <code>current_value</code> 保持不变</li><li>边沿到来时,采样输入 <code>next_value</code></li><li>采样后,输出更新为刚采样的值</li></ul>
+<pre class="code-block" data-lang="text"><code>time:          0    1    2    3    4
+next_value:   0____1111_____0000_____
+current_value:0_________11111111_____</code></pre>
+<p><strong>没有寄存器,硬件就没有&quot;上一周期的值&quot;。</strong> 线缆和组合逻辑只能传递、变换当前信号;寄存器才把结果保留到未来。</p>
+<h2 id="16-时序逻辑-组合逻辑-寄存器"><a class="heading-anchor" href="#16-时序逻辑-组合逻辑-寄存器" aria-label="Link to section">#</a>1.6 时序逻辑 = 组合逻辑 + 寄存器</h2>
+<p>两者连接后的通用模型:</p>
+<div class="math-block" role="math">State(t+1) = f(State(t), Input(t))</div>
+<p><strong>例子:2 位计数器</strong>,组合逻辑算 <code>next = (current + 1) mod 4</code>:</p>
+<pre class="code-block" data-lang="text"><code>current --&gt; [ 加1取模4 ] --&gt; next --&gt; [ 寄存器 ] --&gt; current
+                                            ^
+                                          clock</code></pre>
+<div class="table-wrap"><table><thead><tr><th style="text-align:right">周期</th><th style="text-align:left">周期开始状态</th><th style="text-align:left">计算</th><th style="text-align:left">周期结束状态</th></tr></thead><tbody><tr><td style="text-align:right">0</td><td style="text-align:left"><code>00</code></td><td style="text-align:left"><code>+1</code></td><td style="text-align:left"><code>01</code></td></tr><tr><td style="text-align:right">1</td><td style="text-align:left"><code>01</code></td><td style="text-align:left"><code>+1</code></td><td style="text-align:left"><code>10</code></td></tr><tr><td style="text-align:right">2</td><td style="text-align:left"><code>10</code></td><td style="text-align:left"><code>+1</code></td><td style="text-align:left"><code>11</code></td></tr><tr><td style="text-align:right">3</td><td style="text-align:left"><code>11</code></td><td style="text-align:left"><code>+1</code></td><td style="text-align:left"><code>00</code></td></tr></tbody></table></div>
+<p>这个公式是循环、计数器和 CPU 的共同模型:当前状态经组合计算得到下一状态,寄存器在周期边界保存它。</p>
+<h2 id="小结"><a class="heading-anchor" href="#小结" aria-label="Link to section">#</a>小结</h2>
+<pre class="code-block" data-lang="text"><code>外部输入 --&gt; [ 组合逻辑 ] --&gt; 下一状态 --&gt; [ 寄存器,由 clock 触发 ] --&gt; 当前状态
+                ^_______________________________________|</code></pre>
+<ul><li>线缆:传递当前值,无记忆</li><li>组合逻辑(MUX、加法器等):无记忆的函数,输入变、输出跟着变</li><li>寄存器+时钟:硬件记忆的唯一来源,决定&quot;何时&quot;采纳新状态</li><li>并行 = 多个部件同时存在;分支 = MUX 选择</li></ul>
+        </div>
+
+        
+      <nav class="series-nav" aria-label="Lecture series navigation">
+        <div class="series-nav-slot">
+          
+        </div>
+        <div class="series-nav-slot series-nav-right">
+          <a class="series-nav-link" href="../../blog/ppca-riscv-lec2/">
+                  <span class="series-nav-dir">Next &rarr;</span>
+                  <span class="series-nav-title">PPCA RISC-V 讲义 02：什么是 CPU</span>
+                </a>
+        </div>
+      </nav>
+      </article>
+
+      <aside class="article-toc" aria-label="Table of contents">
+              <p class="toc-title">On this page</p>
+              <ul class="toc-list"><li class="toc-level-2"><a href="#11-软件与硬件的执行模型对比">1.1 软件与硬件的执行模型对比</a></li><li class="toc-level-2"><a href="#12-组合逻辑硬件里的纯函数">1.2 组合逻辑:硬件里的&quot;纯函数&quot;</a></li><li class="toc-level-2"><a href="#13-硬件如何处理-if-分支">1.3 硬件如何处理 if 分支</a></li><li class="toc-level-2"><a href="#14-组合逻辑的边界为什么循环不能直接映射">1.4 组合逻辑的边界:为什么循环不能直接映射</a></li><li class="toc-level-2"><a href="#15-寄存器与时钟硬件记忆的唯一来源">1.5 寄存器与时钟:硬件记忆的唯一来源</a></li><li class="toc-level-2"><a href="#16-时序逻辑-组合逻辑-寄存器">1.6 时序逻辑 = 组合逻辑 + 寄存器</a></li><li class="toc-level-2"><a href="#小结">小结</a></li></ul>
+            </aside>
+    </div>
+  
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-left">
+        <span>&copy; 2026 Yuetian Wang</span>
+        <span class="footer-sep" aria-hidden="true">&middot;</span>
+        <a href="../../feed.xml">Atom Feed</a>
+        <span class="footer-sep" aria-hidden="true">&middot;</span>
+        <a href="../../vault/">Flag Vault</a>
+      </div>
+      <span>Last updated December 2026</span>
+    </div>
+  </footer>
+
+  
+  <script src="../../assets/site.js"></script>
+</body>
+</html>
