@@ -689,7 +689,7 @@
     var globalConsole = document.querySelector("[data-vault-console]");
     var globalStatus = globalConsole && globalConsole.querySelector("[data-vault-status]");
     var globalCounter = globalConsole && globalConsole.querySelector("[data-vault-counter]");
-    var resetBtn = globalConsole && globalConsole.querySelector("[data-vault-reset]");
+    var resetBtn = document.querySelector("[data-vault-reset]");
     var compactTray = globalConsole && globalConsole.querySelector("[data-vault-compact-tray]");
     var attestationPill = document.querySelector("[data-attestation-pill]");
     var hiddenSection = document.querySelector("[data-vault-hidden-section]");
@@ -903,9 +903,10 @@
         saveUnlockedMap({});
         saveUnlockedPosts({});
         if (getEffectiveTheme() === "phosphor") applyTheme("dark");
-        if (globalStatus) {
-          globalStatus.textContent = "All unlocked answers and secret posts re-locked locally.";
-          globalStatus.removeAttribute("data-tone");
+        var statusTarget = globalStatus || document.querySelector("[data-challenge-status]");
+        if (statusTarget) {
+          statusTarget.textContent = "All unlocked answers and secret posts re-locked locally.";
+          statusTarget.removeAttribute("data-tone");
         }
         renderVaultState();
       });

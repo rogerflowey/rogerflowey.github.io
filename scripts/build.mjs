@@ -220,51 +220,6 @@ function renderLayout({
 `;
 }
 
-function renderFlagConsole({ basePath, compact = false }) {
-  const headerRight = compact
-    ? `<a class="section-more" href="${escapeHtml(rel(basePath, "vault/"))}">All challenges &amp; full vault &rarr;</a>`
-    : `<button type="button" class="btn-ghost btn-sm" data-vault-reset hidden>Lock all</button>`;
-
-  return `
-    <div class="vault-console${compact ? " vault-console-compact" : ""}" data-vault-console data-vault-mode="${compact ? "compact" : "full"}">
-      <div class="vault-console-bar">
-        <div class="vault-console-title-group">
-          <span class="vault-console-title">${ICONS.lock}<span>${compact ? "Enclave Gate · Who am I?" : "Enclave Gate"}</span></span>
-          <span class="vault-algo-pill">PBKDF2 · AES-256-GCM</span>
-          <span class="vault-counter" data-vault-counter>0 unlocked</span>
-        </div>
-        ${headerRight}
-      </div>
-      <p class="vault-console-desc">
-        ${
-          compact
-            ? `Try an answer for <strong>Who am I?</strong> or enter any <code>flag{...}</code>—answers decrypt locally via Web Crypto to pop up replies, unlock hidden blog posts, or jump to friend links.`
-            : `Enter any answer (for <strong>Who am I?</strong>, another challenge, or a private shared key). Decryption runs locally via Web Crypto—locked posts, replies, and friend links are cryptographically unreadable without the matching answer.`
-        }
-      </p>
-      <form class="vault-form" data-vault-form autocomplete="off">
-        <label class="sr-only" for="vault-flag-input">Enter answer or flag</label>
-        <div class="vault-input-wrap">
-          <span class="vault-prompt" aria-hidden="true">$</span>
-          <input
-            id="vault-flag-input"
-            class="vault-input"
-            type="text"
-            name="flag"
-            placeholder="Try an answer for Who am I?, or flag{...}"
-            spellcheck="false"
-            autocapitalize="off"
-            autocomplete="off"
-            required
-          />
-        </div>
-        <button type="submit" class="btn-primary vault-submit">Verify</button>
-      </form>
-      <p class="vault-status" data-vault-status role="status" aria-live="polite"></p>
-      ${compact ? `<div class="vault-unlocked-tray" data-vault-compact-tray></div>` : ""}
-    </div>`;
-}
-
 function buildHomePage(data, posts) {
   const { site, profile } = data;
   const basePath = ".";
@@ -516,10 +471,6 @@ ${ldJson}
       </div>
       <dl class="skills-grid">${skillsHtml}</dl>
     </section>
-
-    <section id="enclave-gate" class="section">
-      ${renderFlagConsole({ basePath, compact: true })}
-    </section>
   `;
 
   return renderLayout({
@@ -532,8 +483,6 @@ ${ldJson}
     activeNav: "home",
     headExtra,
     bodyHtml,
-    includeVaultScript: true,
-    includeModal: true,
   });
 }
 
@@ -966,7 +915,10 @@ function buildVaultPage(data, vaultData) {
     <section class="page-intro">
       <div class="page-intro-row">
         <h1>Flag Vault</h1>
-        <span class="attestation-pill" data-attestation-pill>0 UNLOCKED</span>
+        <div class="vault-intro-actions">
+          <span class="attestation-pill" data-attestation-pill>0 UNLOCKED</span>
+          <button type="button" class="btn-ghost btn-sm" data-vault-reset hidden>Lock all</button>
+        </div>
       </div>
       <p class="page-lead">
         ${
@@ -975,10 +927,6 @@ function buildVaultPage(data, vaultData) {
             : `An interactive enclave built into this static site. Start with <strong>Who am I?</strong>—multiple answers exist, unlocking hidden blog posts, friend-link portals, or secret replies.`
         }
       </p>
-    </section>
-
-    <section class="section vault-console-section">
-      ${renderFlagConsole({ basePath, compact: false })}
     </section>
 
     <section class="section">
@@ -1001,7 +949,7 @@ function buildVaultPage(data, vaultData) {
 
     <section class="section vault-note-section">
       <div class="vault-footnote">
-        <p><strong>Have a private key?</strong> Hidden answers never show a placeholder card—enter them in the console above and matching replies, blog posts, or links will decrypt automatically.</p>
+        <p><strong>Have a private key?</strong> Hidden answers never show a placeholder card—enter them in the prompt above and matching replies, blog posts, or links will decrypt automatically.</p>
         <p class="vault-footnote-sub">Crypto details: each guess derives a 256-bit master secret via <code>PBKDF2-HMAC-SHA256</code> (100,000 iterations), performs an O(1) domain-separated tag match, unwraps a per-entry 256-bit DEK, and decrypts the payload via <code>AES-256-GCM</code> in Web Crypto.</p>
       </div>
     </section>

@@ -137,28 +137,12 @@
       </div>
       <ol class="news-list">
       <li class="news-item">
-        <span class="news-date">2026.12</span>
-        <span class="news-text">Built <strong>Confluence</strong>, a modular Rust core for end-to-end encrypted multi-hop connectivity, and revamped this homepage with Blog, Lecture Notes, and an interactive <a href="vault/">Flag Vault</a>.</span>
-      </li>
-      <li class="news-item">
-        <span class="news-date">2026.11</span>
-        <span class="news-text">Finished the out-of-order <code>io_uring</code> + C++20 coroutines B+ tree engine (<strong>async-bpt</strong>), reaching 8.27× speedup under <code>O_DIRECT</code>.</span>
-      </li>
-      <li class="news-item">
-        <span class="news-date">2026.09</span>
-        <span class="news-text">Started as Teaching Assistant for <strong>Computer Architecture (RISC-V CPU 2026)</strong> at SJTU; began exploring gravity-aligned VLA canonicalization (<strong>PLUMB</strong>).</span>
-      </li>
-      <li class="news-item">
         <span class="news-date">2026.07</span>
-        <span class="news-text">Joined Prof. Guoxing Chen&#39;s group at SJTU as an undergraduate research intern working on <strong>ENCBound</strong> (cryptographic pointer capabilities for Intel SGX). Published <a href="blog/#lecture-notes">4 PPCA RISC-V lecture notes</a> as Summer 2026 TA.</span>
+        <span class="news-text">Joined Prof. Guoxing Chen&#39;s group at SJTU as an undergraduate research intern working on <strong>ENCBound</strong> (cryptographic pointer capabilities for Intel SGX).</span>
       </li>
       <li class="news-item">
         <span class="news-date">2026.06</span>
         <span class="news-text">Started <strong>MeasuredIdle</strong>, a <code>cgroup v2</code> serverless warm-memory accounting policy in OpenWhisk evaluated on CloudLab.</span>
-      </li>
-      <li class="news-item">
-        <span class="news-date">2026.03</span>
-        <span class="news-text">Served as Teaching Assistant for <strong>Data Structures (C++)</strong>; built <strong>COSMOS</strong> (<code>sched_ext</code> serverless scheduler) and <strong>RT-Effect</strong> (LLVM 22 real-time effect analyzer).</span>
       </li>
       <li class="news-item">
         <span class="news-date">2025.11</span>
@@ -376,43 +360,6 @@
       </div>
       <dl class="skills-grid"><dt>Languages</dt><dd>C/C++, Rust, Python, Go, Scala/Chisel, SystemVerilog, x86-64 &amp; RISC-V Assembly</dd><dt>Security &amp; Systems</dt><dd>Intel SGX SDK, LLVM/Clang Pass Development, Linux <code>cgroup v2</code>, eBPF / <code>sched_ext</code>, <code>io_uring</code>, OpenWhisk</dd><dt>Hardware &amp; Tooling</dt><dd>Chisel, Verilator, Yosys, OpenSTA, Silicon Compiler, PyTorch, CMake, Docker, Git</dd></dl>
     </section>
-
-    <section id="enclave-gate" class="section">
-      
-    <div class="vault-console vault-console-compact" data-vault-console data-vault-mode="compact">
-      <div class="vault-console-bar">
-        <div class="vault-console-title-group">
-          <span class="vault-console-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg><span>Enclave Gate · Who am I?</span></span>
-          <span class="vault-algo-pill">PBKDF2 · AES-256-GCM</span>
-          <span class="vault-counter" data-vault-counter>0 unlocked</span>
-        </div>
-        <a class="section-more" href="./vault/">All challenges &amp; full vault &rarr;</a>
-      </div>
-      <p class="vault-console-desc">
-        Try an answer for <strong>Who am I?</strong> or enter any <code>flag{...}</code>—answers decrypt locally via Web Crypto to pop up replies, unlock hidden blog posts, or jump to friend links.
-      </p>
-      <form class="vault-form" data-vault-form autocomplete="off">
-        <label class="sr-only" for="vault-flag-input">Enter answer or flag</label>
-        <div class="vault-input-wrap">
-          <span class="vault-prompt" aria-hidden="true">$</span>
-          <input
-            id="vault-flag-input"
-            class="vault-input"
-            type="text"
-            name="flag"
-            placeholder="Try an answer for Who am I?, or flag{...}"
-            spellcheck="false"
-            autocapitalize="off"
-            autocomplete="off"
-            required
-          />
-        </div>
-        <button type="submit" class="btn-primary vault-submit">Verify</button>
-      </form>
-      <p class="vault-status" data-vault-status role="status" aria-live="polite"></p>
-      <div class="vault-unlocked-tray" data-vault-compact-tray></div>
-    </div>
-    </section>
   
   </main>
 
@@ -430,23 +377,6 @@
   </footer>
 
   
-  <div class="vault-modal-backdrop" data-vault-modal hidden>
-    <div class="vault-modal" role="dialog" aria-modal="true" aria-labelledby="vault-modal-title">
-      <div class="vault-modal-head">
-        <div class="vault-modal-meta">
-          <span class="vault-slot-hex" data-modal-slot>0x01</span>
-          <span class="vault-state-badge is-unlocked-badge" data-modal-badge>DECRYPTED</span>
-        </div>
-        <button type="button" class="modal-close-btn" data-modal-close aria-label="Close dialog">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
-        </button>
-      </div>
-      <h3 class="vault-modal-title" id="vault-modal-title" data-modal-title></h3>
-      <div class="vault-modal-body" data-modal-body></div>
-      <div class="vault-modal-actions" data-modal-actions></div>
-    </div>
-  </div>
-  <script src="./assets/vault-data.js"></script>
   <script src="./assets/site.js"></script>
 </body>
 </html>

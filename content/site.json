@@ -30,28 +30,12 @@
   },
   "news": [
     {
-      "date": "2026.12",
-      "text": "Built **Confluence**, a modular Rust core for end-to-end encrypted multi-hop connectivity, and revamped this homepage with Blog, Lecture Notes, and an interactive [Flag Vault](vault/)."
-    },
-    {
-      "date": "2026.11",
-      "text": "Finished the out-of-order `io_uring` + C++20 coroutines B+ tree engine (**async-bpt**), reaching 8.27× speedup under `O_DIRECT`."
-    },
-    {
-      "date": "2026.09",
-      "text": "Started as Teaching Assistant for **Computer Architecture (RISC-V CPU 2026)** at SJTU; began exploring gravity-aligned VLA canonicalization (**PLUMB**)."
-    },
-    {
       "date": "2026.07",
-      "text": "Joined Prof. Guoxing Chen's group at SJTU as an undergraduate research intern working on **ENCBound** (cryptographic pointer capabilities for Intel SGX). Published [4 PPCA RISC-V lecture notes](blog/#lecture-notes) as Summer 2026 TA."
+      "text": "Joined Prof. Guoxing Chen's group at SJTU as an undergraduate research intern working on **ENCBound** (cryptographic pointer capabilities for Intel SGX)."
     },
     {
       "date": "2026.06",
       "text": "Started **MeasuredIdle**, a `cgroup v2` serverless warm-memory accounting policy in OpenWhisk evaluated on CloudLab."
-    },
-    {
-      "date": "2026.03",
-      "text": "Served as Teaching Assistant for **Data Structures (C++)**; built **COSMOS** (`sched_ext` serverless scheduler) and **RT-Effect** (LLVM 22 real-time effect analyzer)."
     },
     {
       "date": "2025.11",

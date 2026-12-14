@@ -61,48 +61,14 @@
     <section class="page-intro">
       <div class="page-intro-row">
         <h1>Flag Vault</h1>
-        <span class="attestation-pill" data-attestation-pill>0 UNLOCKED</span>
+        <div class="vault-intro-actions">
+          <span class="attestation-pill" data-attestation-pill>0 UNLOCKED</span>
+          <button type="button" class="btn-ghost btn-sm" data-vault-reset hidden>Lock all</button>
+        </div>
       </div>
       <p class="page-lead">
         An interactive enclave built into this static site. Start with <strong>Who am I?</strong>—multiple answers exist, unlocking hidden blog posts, friend-link portals, or secret replies.
       </p>
-    </section>
-
-    <section class="section vault-console-section">
-      
-    <div class="vault-console" data-vault-console data-vault-mode="full">
-      <div class="vault-console-bar">
-        <div class="vault-console-title-group">
-          <span class="vault-console-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg><span>Enclave Gate</span></span>
-          <span class="vault-algo-pill">PBKDF2 · AES-256-GCM</span>
-          <span class="vault-counter" data-vault-counter>0 unlocked</span>
-        </div>
-        <button type="button" class="btn-ghost btn-sm" data-vault-reset hidden>Lock all</button>
-      </div>
-      <p class="vault-console-desc">
-        Enter any answer (for <strong>Who am I?</strong>, another challenge, or a private shared key). Decryption runs locally via Web Crypto—locked posts, replies, and friend links are cryptographically unreadable without the matching answer.
-      </p>
-      <form class="vault-form" data-vault-form autocomplete="off">
-        <label class="sr-only" for="vault-flag-input">Enter answer or flag</label>
-        <div class="vault-input-wrap">
-          <span class="vault-prompt" aria-hidden="true">$</span>
-          <input
-            id="vault-flag-input"
-            class="vault-input"
-            type="text"
-            name="flag"
-            placeholder="Try an answer for Who am I?, or flag{...}"
-            spellcheck="false"
-            autocapitalize="off"
-            autocomplete="off"
-            required
-          />
-        </div>
-        <button type="submit" class="btn-primary vault-submit">Verify</button>
-      </form>
-      <p class="vault-status" data-vault-status role="status" aria-live="polite"></p>
-      
-    </div>
     </section>
 
     <section class="section">
@@ -166,7 +132,7 @@
 
     <section class="section vault-note-section">
       <div class="vault-footnote">
-        <p><strong>Have a private key?</strong> Hidden answers never show a placeholder card—enter them in the console above and matching replies, blog posts, or links will decrypt automatically.</p>
+        <p><strong>Have a private key?</strong> Hidden answers never show a placeholder card—enter them in the prompt above and matching replies, blog posts, or links will decrypt automatically.</p>
         <p class="vault-footnote-sub">Crypto details: each guess derives a 256-bit master secret via <code>PBKDF2-HMAC-SHA256</code> (100,000 iterations), performs an O(1) domain-separated tag match, unwraps a per-entry 256-bit DEK, and decrypts the payload via <code>AES-256-GCM</code> in Web Crypto.</p>
       </div>
     </section>
