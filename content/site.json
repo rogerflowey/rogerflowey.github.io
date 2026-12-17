@@ -31,7 +31,7 @@
   "news": [
     {
       "date": "2026.07",
-      "text": "Joined Prof. Guoxing Chen's group at SJTU as an undergraduate research intern working on **ENCBound** (cryptographic pointer capabilities for Intel SGX)."
+      "text": "Joined Prof. Guoxing Chen's group at SJTU as an undergraduate research intern working on TEE and system security (Intel SGX & LLVM)."
     },
     {
       "date": "2026.06",
@@ -52,18 +52,17 @@
   ],
   "research": [
     {
-      "id": "encbound",
-      "title": "ENCBound: Cryptographic Pointer Capabilities for Intel SGX",
+      "id": "sgx-tee-security",
+      "title": "TEE & System Security Research (Intel SGX & LLVM)",
       "date": "Jul. 2026 – Present",
       "meta": "Undergraduate Research Intern, Shanghai Jiao Tong University · Advisor: Prof. Guoxing Chen",
       "featured": true,
       "categories": ["security", "compilers"],
       "bullets": [
-        "Audited 58 Intel SGX repositories and TEE CVEs; coupled 3-domain memory partitioning with 64-bit tagged pointers carrying slot geometry and a 27-bit keyed MAC (AES-CMAC / SipHash) for zero-load in-register checks and 64-bit host compatibility.",
-        "Built an LLVM 21 instrumentation pass and SGX runtime (slot-aligned allocators, static elision, check reuse, inline guards, and loop versioning), cutting 30-kernel PolyBench/C overhead from 34.56× to 1.533× geomean on SGX1 hardware.",
-        "Achieved 100% containment with 0% false positives on 129 NIST Juliet test cases and halted all evaluated spatial attacks across 13 SGX applications (1.245× median overhead across 57 settings)."
+        "Developing LLVM-based program analysis and security tooling for x86-64 trusted execution environments, with hands-on systems engineering and evaluation on real Intel SGX hardware.",
+        "Audited real-world SGX enclave attack surfaces and host–enclave boundary vulnerabilities, and built reproducible security and performance evaluation pipelines across SGX workloads."
       ],
-      "tags": ["C/C++", "LLVM 21", "Intel SGX SDK", "TEE Security"]
+      "tags": ["C/C++", "LLVM", "Intel SGX SDK", "TEE Security"]
     },
     {
       "id": "measuredidle",
