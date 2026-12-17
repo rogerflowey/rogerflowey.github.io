@@ -25,8 +25,46 @@ const ICONS = {
   sun: `<svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="5" /><line x1="12" y1="1" x2="12" y2="3" /><line x1="12" y1="21" x2="12" y2="23" /><line x1="4.22" y1="4.22" x2="5.64" y2="5.64" /><line x1="18.36" y1="18.36" x2="19.78" y2="19.78" /><line x1="1" y1="12" x2="3" y2="12" /><line x1="21" y1="12" x2="23" y2="12" /><line x1="4.22" y1="19.78" x2="5.64" y2="18.36" /><line x1="18.36" y1="5.64" x2="19.78" y2="4.22" /></svg>`,
   terminal: `<svg class="icon-terminal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5" /><line x1="12" y1="19" x2="20" y2="19" /></svg>`,
   download: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" y1="15" x2="12" y2="3" /></svg>`,
+  upload: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="17 8 12 3 7 8" /><line x1="12" y1="3" x2="12" y2="15" /></svg>`,
+  key: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="5.5" /><path d="m21 2-9.6 9.6" /><path d="m15.5 7.5 3 3L22 7l-3-3" /></svg>`,
   close: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>`,
 };
+
+function formatFingerprint(fp) {
+  const clean = String(fp || "").replace(/\s+/g, "").toUpperCase();
+  const groups = clean.match(/.{1,4}/g) || [];
+  if (groups.length === 10) {
+    return `${groups.slice(0, 5).join(" ")}  ${groups.slice(5).join(" ")}`;
+  }
+  return groups.join(" ");
+}
+
+function loadPgpData(siteData) {
+  const cfg = siteData.pgp;
+  if (!cfg || !cfg.keyFile) return null;
+  const fullPath = path.join(ROOT, cfg.keyFile);
+  if (!fs.existsSync(fullPath)) {
+    throw new Error(`Missing PGP public key file: ${fullPath}`);
+  }
+  const armoredPublicKey = fs.readFileSync(fullPath, "utf8").replace(/\r\n/g, "\n").trim() + "\n";
+  if (
+    !armoredPublicKey.startsWith("-----BEGIN PGP PUBLIC KEY BLOCK-----") ||
+    !armoredPublicKey.includes("-----END PGP PUBLIC KEY BLOCK-----")
+  ) {
+    throw new Error(`Invalid PGP public key armor in ${fullPath}`);
+  }
+  if (/PRIVATE KEY/i.test(armoredPublicKey)) {
+    throw new Error(`Refusing to publish file containing PRIVATE KEY material: ${fullPath}`);
+  }
+  return {
+    ...cfg,
+    fingerprint: String(cfg.fingerprint || "").replace(/\s+/g, "").toUpperCase(),
+    formattedFingerprint: formatFingerprint(cfg.fingerprint),
+    recipientEmail: siteData.profile.email,
+    recipientName: siteData.profile.name,
+    armoredPublicKey,
+  };
+}
 
 function rel(basePath, target) {
   if (!target || target === "/") return basePath === "." ? "./" : `${basePath}/`;
@@ -116,6 +154,7 @@ function renderLayout({
   mainClass = "container",
   bodyHtml,
   includeVaultScript = false,
+  includePgpScripts = false,
   includeModal = false,
 }) {
   const canonicalUrl = `${site.url}${canonicalPath}`;
@@ -136,6 +175,9 @@ function renderLayout({
 
   const vaultScripts = includeVaultScript
     ? `<script src="${escapeHtml(rel(basePath, "assets/vault-data.js"))}"></script>\n  `
+    : "";
+  const pgpScripts = includePgpScripts
+    ? `<script src="${escapeHtml(rel(basePath, "assets/pgp-data.js"))}"></script>\n  <script src="${escapeHtml(rel(basePath, "assets/vendor/openpgp.min.js"))}"></script>\n  <script src="${escapeHtml(rel(basePath, "assets/pgp.js"))}"></script>\n  `
     : "";
 
   return `<!DOCTYPE html>
@@ -208,6 +250,8 @@ function renderLayout({
         <a href="${escapeHtml(rel(basePath, "feed.xml"))}">Atom Feed</a>
         <span class="footer-sep" aria-hidden="true">&middot;</span>
         <a href="${escapeHtml(rel(basePath, "vault/"))}">Flag Vault</a>
+        <span class="footer-sep" aria-hidden="true">&middot;</span>
+        <a href="${escapeHtml(rel(basePath, "vault/#pgp"))}">PGP Encrypt</a>
       </div>
       <span>Last updated ${escapeHtml(site.lastUpdated)}</span>
     </div>
@@ -215,7 +259,7 @@ function renderLayout({
 
   ${includeModal ? renderVaultModal() : ""}
   ${vaultScripts}<script src="${escapeHtml(rel(basePath, "assets/site.js"))}"></script>
-</body>
+  ${pgpScripts}</body>
 </html>
 `;
 }
@@ -354,6 +398,10 @@ ${ldJson}
             <span data-copy-label>Copy</span>
           </button>
         </div>
+        <a class="link-pill" href="${escapeHtml(rel(basePath, "vault/#pgp"))}" title="Encrypt arbitrary text or files with my PGP public key">
+          ${ICONS.key}
+          <span>PGP Encrypt</span>
+        </a>
         <a class="link-pill" href="${escapeHtml(profile.githubUrl)}" target="_blank" rel="noopener noreferrer">
           ${ICONS.github}
           <span>${escapeHtml(profile.githubLabel)}</span>
@@ -836,7 +884,234 @@ function buildPostPage(data, post, seriesSiblings) {
   });
 }
 
-function buildVaultPage(data, vaultData) {
+function renderPgpSection(data, pgpData, basePath) {
+  if (!pgpData) return "";
+  const { site, profile } = data;
+  const keyPublicUrl = `${site.url}/${pgpData.publicPath}`;
+  const cliSnippet = [
+    `# 1. Fetch & import public key`,
+    `curl -sL ${keyPublicUrl} | gpg --import`,
+    ``,
+    `# 2. Verify fingerprint`,
+    `gpg --fingerprint ${pgpData.fingerprint}`,
+    ``,
+    `# 3. Encrypt a text message (ASCII armor) or any file`,
+    `gpg --encrypt --armor -r ${pgpData.fingerprint} message.txt`,
+    `gpg --encrypt -r ${pgpData.fingerprint} attachment.pdf`,
+  ].join("\n");
+
+  return `
+    <section id="pgp" class="section">
+      <div class="section-head">
+        <h2 class="section-title">Public-Key Encryption</h2>
+        <span class="section-count">OpenPGP &middot; ${escapeHtml(pgpData.algorithm)} &middot; Client-side</span>
+      </div>
+      <p class="section-lead">
+        Encrypt arbitrary text or files locally in your browser using my PGP public key, then copy the ciphertext, download the encrypted file, or send it directly to <a href="mailto:${escapeHtml(profile.email)}">${escapeHtml(profile.email)}</a>. Nothing is uploaded—encryption runs strictly on your device.
+      </p>
+
+      <article class="vault-card pgp-card" data-pgp-tool>
+        <div class="vault-card-head">
+          <div class="vault-slot-meta">
+            <span class="vault-slot-hex">PGP</span>
+            <h3 class="vault-slot-label">Encrypt for ${escapeHtml(profile.name)}</h3>
+            <span class="vault-cat-label">${escapeHtml(pgpData.algorithm)} &middot; Subkey ${escapeHtml(pgpData.encryptionSubkeyId)}</span>
+          </div>
+          <span class="vault-state-badge" data-pgp-key-badge>LOADING KEY…</span>
+        </div>
+
+        <div class="pgp-key-strip">
+          <div class="pgp-key-meta">
+            <div class="pgp-fp-row">
+              <span class="pgp-meta-label">Fingerprint</span>
+              <code class="pgp-fp-value">${escapeHtml(pgpData.formattedFingerprint)}</code>
+            </div>
+            <p class="pgp-key-submeta">
+              Key ID <code>${escapeHtml(pgpData.keyId)}</code>
+              <span aria-hidden="true">&middot;</span>
+              UID <span>${escapeHtml(pgpData.uid)}</span>
+              <span aria-hidden="true">&middot;</span>
+              Expires <code>${escapeHtml(pgpData.expires)}</code>
+            </p>
+          </div>
+          <div class="pgp-key-actions">
+            <button
+              type="button"
+              class="btn-ghost btn-sm pgp-inline-btn"
+              data-copy="${escapeHtml(pgpData.fingerprint)}"
+              title="Copy 40-character PGP fingerprint"
+            >
+              ${ICONS.copy}
+              <span data-copy-label>Copy Fingerprint</span>
+            </button>
+            <a
+              class="btn-ghost btn-sm pgp-inline-btn"
+              href="${escapeHtml(rel(basePath, pgpData.publicPath))}"
+              download="yuetian-wang-pgp.asc"
+              title="Download ASCII-armored PGP public key"
+            >
+              ${ICONS.download}
+              <span>pgp.asc</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="pgp-tabs" role="tablist" aria-label="Encryption input mode">
+          <button
+            type="button"
+            class="filter-pill active"
+            role="tab"
+            id="pgp-tab-text"
+            aria-selected="true"
+            aria-controls="pgp-panel-text"
+            data-pgp-tab="text"
+          >
+            Encrypt Text
+          </button>
+          <button
+            type="button"
+            class="filter-pill"
+            role="tab"
+            id="pgp-tab-file"
+            aria-selected="false"
+            aria-controls="pgp-panel-file"
+            data-pgp-tab="file"
+          >
+            Encrypt File
+          </button>
+        </div>
+
+        <div id="pgp-panel-text" class="pgp-panel" role="tabpanel" aria-labelledby="pgp-tab-text" data-pgp-panel="text">
+          <div class="pgp-field-head">
+            <label class="pgp-field-label" for="pgp-plaintext">Plaintext message</label>
+            <span class="pgp-byte-counter" data-pgp-text-counter>0 bytes</span>
+          </div>
+          <textarea
+            id="pgp-plaintext"
+            class="pgp-textarea"
+            rows="6"
+            placeholder="Paste or type any message, note, credentials, or arbitrary text to encrypt…"
+            spellcheck="false"
+            data-pgp-text-input
+          ></textarea>
+          <div class="pgp-action-row">
+            <button type="button" class="btn-primary" data-pgp-encrypt-text>
+              ${ICONS.lock}
+              <span>Encrypt Message</span>
+            </button>
+            <button type="button" class="btn-ghost btn-sm" data-pgp-clear-text>Clear</button>
+            <span class="pgp-shortcut-hint">Shortcut: <kbd>Ctrl</kbd> / <kbd>&#8984;</kbd> + <kbd>Enter</kbd></span>
+          </div>
+        </div>
+
+        <div id="pgp-panel-file" class="pgp-panel" role="tabpanel" aria-labelledby="pgp-tab-file" data-pgp-panel="file" hidden>
+          <div class="pgp-dropzone" data-pgp-dropzone tabindex="0" role="button" aria-label="Choose or drop a file to encrypt">
+            <input type="file" id="pgp-file-input" class="sr-only" data-pgp-file-input />
+            <div class="pgp-dropzone-icon">${ICONS.upload}</div>
+            <p class="pgp-dropzone-title">Drop any file here, or <span class="pgp-dropzone-browse">click to browse</span></p>
+            <p class="pgp-dropzone-sub">Any binary or text file (PDF, ZIP, image, document) &middot; encrypted locally in memory (recommended &le; 50 MB)</p>
+          </div>
+
+          <div class="pgp-selected-file" data-pgp-file-info hidden>
+            <div class="pgp-selected-file-meta">
+              <span class="discovery-kind">Selected</span>
+              <span class="pgp-selected-file-name" data-pgp-file-name></span>
+              <span class="pgp-selected-file-size" data-pgp-file-size></span>
+            </div>
+            <button type="button" class="btn-ghost btn-sm" data-pgp-remove-file>Remove</button>
+          </div>
+
+          <div class="pgp-format-row" role="radiogroup" aria-label="Encrypted file format">
+            <span class="pgp-meta-label">Output format</span>
+            <label class="pgp-radio-pill">
+              <input type="radio" name="pgp-file-format" value="binary" checked data-pgp-file-format />
+              <span>Binary <code>.pgp</code> (compact)</span>
+            </label>
+            <label class="pgp-radio-pill">
+              <input type="radio" name="pgp-file-format" value="armored" data-pgp-file-format />
+              <span>ASCII Armor <code>.asc</code> (text-safe)</span>
+            </label>
+          </div>
+
+          <div class="pgp-action-row">
+            <button type="button" class="btn-primary" data-pgp-encrypt-file disabled>
+              ${ICONS.lock}
+              <span>Encrypt File</span>
+            </button>
+            <button type="button" class="btn-ghost btn-sm" data-pgp-clear-file hidden>Clear</button>
+          </div>
+        </div>
+
+        <p class="vault-status pgp-status" data-pgp-status role="status" aria-live="polite"></p>
+
+        <div class="pgp-output" data-pgp-output hidden>
+          <div class="pgp-output-head">
+            <div class="pgp-output-meta">
+              <span class="mini-badge mini-badge-success" data-pgp-output-badge>ENCRYPTED</span>
+              <code class="pgp-output-filename" data-pgp-output-filename></code>
+              <span class="pgp-output-stats" data-pgp-output-stats></span>
+            </div>
+            <button type="button" class="btn-ghost btn-sm" data-pgp-reset-output>Reset</button>
+          </div>
+
+          <textarea
+            class="pgp-textarea pgp-output-textarea"
+            rows="9"
+            readonly
+            aria-label="Encrypted PGP output"
+            data-pgp-output-text
+            hidden
+          ></textarea>
+
+          <div class="pgp-binary-box" data-pgp-output-binary hidden>
+            <p class="pgp-binary-title" data-pgp-binary-summary></p>
+            <p class="pgp-binary-sub">Decryptable locally by the recipient with <code>gpg -d &lt;file&gt;</code>. Original filename is sealed inside the encrypted OpenPGP literal packet.</p>
+          </div>
+
+          <div class="pgp-output-actions">
+            <button type="button" class="btn-primary btn-sm" data-pgp-copy-output hidden>
+              ${ICONS.copy}
+              <span data-pgp-copy-label>Copy Ciphertext</span>
+            </button>
+            <button type="button" class="btn-primary btn-sm" data-pgp-download-output>
+              ${ICONS.download}
+              <span data-pgp-download-label>Download</span>
+            </button>
+            <a class="btn-ghost btn-sm" href="mailto:${escapeHtml(profile.email)}" data-pgp-mailto>
+              ${ICONS.mail}
+              <span>Send via Email</span>
+            </a>
+          </div>
+          <p class="pgp-mailto-note" data-pgp-mailto-note hidden></p>
+        </div>
+
+        <details class="vault-hint pgp-cli-details">
+          <summary>Prefer zero web trust? Verify &amp; encrypt locally with GnuPG CLI</summary>
+          <div class="pgp-cli-body">
+            <div class="pgp-cli-block-head">
+              <span class="pgp-meta-label">Local GnuPG commands</span>
+              <button type="button" class="btn-ghost btn-sm pgp-inline-btn" data-copy="${escapeHtml(cliSnippet)}">
+                ${ICONS.copy}
+                <span data-copy-label>Copy CLI</span>
+              </button>
+            </div>
+            <pre class="code-block pgp-code-block"><code>${escapeHtml(cliSnippet)}</code></pre>
+
+            <div class="pgp-cli-block-head">
+              <span class="pgp-meta-label">ASCII-armored public key</span>
+              <button type="button" class="btn-ghost btn-sm pgp-inline-btn" data-copy="${escapeHtml(pgpData.armoredPublicKey)}">
+                ${ICONS.copy}
+                <span data-copy-label>Copy Public Key</span>
+              </button>
+            </div>
+            <pre class="code-block pgp-code-block pgp-armor-preview"><code>${escapeHtml(pgpData.armoredPublicKey.trim())}</code></pre>
+          </div>
+        </details>
+      </article>
+    </section>`;
+}
+
+function buildVaultPage(data, vaultData, pgpData) {
   const { site, profile } = data;
   const basePath = "..";
   const challenges = vaultData.challenges || [];
@@ -916,6 +1191,7 @@ function buildVaultPage(data, vaultData) {
       <div class="page-intro-row">
         <h1>Flag Vault</h1>
         <div class="vault-intro-actions">
+          <a class="btn-ghost btn-sm pgp-jump-link" href="#pgp">${ICONS.key}<span>PGP Encrypt &darr;</span></a>
           <span class="attestation-pill" data-attestation-pill>0 UNLOCKED</span>
           <button type="button" class="btn-ghost btn-sm" data-vault-reset hidden>Lock all</button>
         </div>
@@ -923,8 +1199,8 @@ function buildVaultPage(data, vaultData) {
       <p class="page-lead">
         ${
           hasMultipleChallenges
-            ? `An interactive enclave built into this static site. Start with <strong>Who am I?</strong>—multiple answers exist, unlocking hidden blog posts, friend-link portals, or secret replies—or solve the hardware &amp; crypto puzzles below.`
-            : `An interactive enclave built into this static site. Start with <strong>Who am I?</strong>—multiple answers exist, unlocking hidden blog posts, friend-link portals, or secret replies.`
+            ? `An interactive enclave built into this static site. Try <strong>Who am I?</strong> and the puzzles below—or jump straight to <a href="#pgp">Public-Key Encryption</a> to encrypt arbitrary text or files with my PGP key.`
+            : `An interactive enclave built into this static site. Try <strong>Who am I?</strong> to unlock hidden posts, friend links, or replies—or jump to <a href="#pgp">Public-Key Encryption</a> to encrypt arbitrary text or files with my PGP key.`
         }
       </p>
     </section>
@@ -947,10 +1223,12 @@ function buildVaultPage(data, vaultData) {
       <div class="vault-grid" data-vault-hidden-grid></div>
     </section>
 
+    ${renderPgpSection(data, pgpData, basePath)}
+
     <section class="section vault-note-section">
       <div class="vault-footnote">
-        <p><strong>Have a private key?</strong> Hidden answers never show a placeholder card—enter them in the prompt above and matching replies, blog posts, or links will decrypt automatically.</p>
-        <p class="vault-footnote-sub">Crypto details: each guess derives a 256-bit master secret via <code>PBKDF2-HMAC-SHA256</code> (100,000 iterations), performs an O(1) domain-separated tag match, unwraps a per-entry 256-bit DEK, and decrypts the payload via <code>AES-256-GCM</code> in Web Crypto.</p>
+        <p><strong>Have a private key?</strong> Hidden Flag Vault answers never show a placeholder card—enter them in the prompt above and matching replies, blog posts, or links will decrypt automatically.</p>
+        <p class="vault-footnote-sub">Crypto details: Flag Vault derives a 256-bit secret via <code>PBKDF2-HMAC-SHA256</code> (100,000 iterations), unwraps a per-entry DEK, and decrypts via <code>AES-256-GCM</code> in Web Crypto. Public-Key Encryption uses self-hosted <code>OpenPGP.js v6.3.3</code> (<code>RSA-4096</code> + <code>AES-256</code>) with zero third-party CDNs or network transmission.</p>
       </div>
     </section>
   `;
@@ -958,15 +1236,16 @@ function buildVaultPage(data, vaultData) {
   return renderLayout({
     site,
     profile,
-    title: `Flag Vault — ${site.shortTitle}`,
+    title: `Flag Vault & PGP — ${site.shortTitle}`,
     description: hasMultipleChallenges
-      ? `Interactive client-side AES-256-GCM Flag Vault, Who am I? multi-answer challenge, and systems puzzles by ${profile.name}.`
-      : `Interactive client-side AES-256-GCM Flag Vault and Who am I? multi-answer challenge by ${profile.name}.`,
+      ? `Interactive client-side AES-256-GCM Flag Vault, PGP public-key encryptor, and systems puzzles by ${profile.name}.`
+      : `Interactive client-side AES-256-GCM Flag Vault and PGP public-key encryptor by ${profile.name}.`,
     canonicalPath: "/vault/",
     basePath,
     activeNav: "vault",
     bodyHtml,
     includeVaultScript: true,
+    includePgpScripts: Boolean(pgpData),
     includeModal: true,
   });
 }
@@ -1046,17 +1325,25 @@ function main() {
   const siteData = JSON.parse(fs.readFileSync(path.join(ROOT, "content", "site.json"), "utf8"));
   const posts = loadPosts();
   const vaultData = loadSealedVault();
+  const pgpData = loadPgpData(siteData);
 
   // Emit browser-safe public vault payload script (ciphertext only)
   const vaultJs = `// Auto-generated from content/vault-sealed.json (ciphertext only — no plaintext answers, URLs, or secret posts).\nwindow.__VAULT_DATA__ = ${JSON.stringify(vaultData, null, 2)};\n`;
   writeOut("assets/vault-data.js", vaultJs);
+
+  // Emit public PGP key at site root (/pgp.asc) and browser config script
+  if (pgpData) {
+    writeOut(pgpData.publicPath, pgpData.armoredPublicKey);
+    const pgpJs = `// Auto-generated from ${pgpData.keyFile} and content/site.json (public key only).\nwindow.__PGP_DATA__ = ${JSON.stringify(pgpData, null, 2)};\n`;
+    writeOut("assets/pgp-data.js", pgpJs);
+  }
 
   // Build top-level pages
   writeOut("index.html", buildHomePage(siteData, posts));
   writeOut("projects/index.html", buildProjectsPage(siteData));
   writeOut("blog/index.html", buildBlogIndexPage(siteData, posts));
   writeOut("blog/unlocked/index.html", buildUnlockedPostReaderPage(siteData));
-  writeOut("vault/index.html", buildVaultPage(siteData, vaultData));
+  writeOut("vault/index.html", buildVaultPage(siteData, vaultData, pgpData));
   writeOut("feed.xml", buildAtomFeed(siteData, posts));
 
   // Build individual blog & lecture pages
@@ -1070,7 +1357,7 @@ function main() {
   }
 
   console.log(
-    `Built site: index.html, projects/, blog/ (${posts.length} posts + unlocked reader), vault/ (${vaultData.challenges.length} challenges, ${vaultData.entries.length} encrypted answers), feed.xml`
+    `Built site: index.html, projects/, blog/ (${posts.length} posts + unlocked reader), vault/ (${vaultData.challenges.length} challenges, ${vaultData.entries.length} encrypted answers${pgpData ? ", PGP encryptor" : ""}), ${pgpData ? `${pgpData.publicPath}, ` : ""}feed.xml`
   );
 }
 

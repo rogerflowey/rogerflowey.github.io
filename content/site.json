@@ -28,6 +28,17 @@
       "Computer Architecture"
     ]
   },
+  "pgp": {
+    "keyFile": "content/pgp.asc",
+    "publicPath": "pgp.asc",
+    "fingerprint": "BD650BA9DA378C51D209D4535F075D23606B724F",
+    "keyId": "5F075D23606B724F",
+    "encryptionSubkeyId": "BBAC5A408F40E3A3",
+    "algorithm": "RSA-4096",
+    "created": "2026-12-03",
+    "expires": "2028-12-02",
+    "uid": "Roger W (RSA-4096 Git Signing 2026-12-03) <rogerwangabc2@gmail.com>"
+  },
   "news": [
     {
       "date": "2026.07",

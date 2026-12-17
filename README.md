@@ -6,12 +6,14 @@ A zero-framework multi-page static academic homepage with Research & Projects fi
 
 ## Structure
 
-- `content/site.json` — Profile, News timeline, Education, Research, Projects, Teaching, Honors, and Skills.
+- `content/site.json` — Profile, PGP key metadata, News timeline, Education, Research, Projects, Teaching, Honors, and Skills.
+- `content/pgp.asc` — Source-of-truth ASCII-armored PGP public key (published to `/pgp.asc` and embedded into `/vault/#pgp`).
 - `content/posts/*.md` — Public Markdown blog posts and lecture notes.
 - `content/secret-posts/*.md` *(gitignored)* — Private Markdown posts encrypted into the Flag Vault at build time.
 - `content/vault.local.json` *(gitignored)* — Plaintext authoring manifest for your challenges and answers (see `content/vault.local.example.json` for schema).
 - `content/vault-sealed.json` *(committed)* — Ciphertext-only vault (`PBKDF2-HMAC-SHA256` + DEK wrapping + `AES-256-GCM`).
-- `scripts/build.mjs` — Zero-dependency Node ESM generator (auto-syncs `vault.local.json` if present, then builds all pages, `assets/vault-data.js`, and `feed.xml`).
+- `assets/vendor/openpgp.min.js` — Self-hosted OpenPGP.js v6.3.3 (`LGPL-3.0`, see `assets/vendor/openpgp-LICENSE.txt`), loaded only on `/vault/`.
+- `scripts/build.mjs` — Zero-dependency Node ESM generator (auto-syncs `vault.local.json` if present, then builds all pages, `pgp.asc`, `assets/pgp-data.js`, `assets/vault-data.js`, and `feed.xml`).
 - `scripts/vault.mjs` — CLI tool to sync, list, seal, or test-verify vault answers.
 
 ## Workflows

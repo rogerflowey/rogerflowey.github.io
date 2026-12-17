@@ -3,16 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Flag Vault — Yuetian Wang</title>
-  <meta name="description" content="Interactive client-side AES-256-GCM Flag Vault and Who am I? multi-answer challenge by Yuetian Wang." />
+  <title>Flag Vault &amp; PGP — Yuetian Wang</title>
+  <meta name="description" content="Interactive client-side AES-256-GCM Flag Vault and PGP public-key encryptor by Yuetian Wang." />
   <meta name="author" content="Yuetian Wang" />
   <link rel="canonical" href="https://rogerflowey.github.io/vault/" />
   <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
   <link rel="alternate" type="application/atom+xml" title="Yuetian Wang — Blog &amp; Notes" href="../feed.xml" />
 
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="Flag Vault — Yuetian Wang" />
-  <meta property="og:description" content="Interactive client-side AES-256-GCM Flag Vault and Who am I? multi-answer challenge by Yuetian Wang." />
+  <meta property="og:title" content="Flag Vault &amp; PGP — Yuetian Wang" />
+  <meta property="og:description" content="Interactive client-side AES-256-GCM Flag Vault and PGP public-key encryptor by Yuetian Wang." />
   <meta property="og:url" content="https://rogerflowey.github.io/vault/" />
 
   <link rel="stylesheet" href="../assets/styles.css" />
@@ -62,12 +62,13 @@
       <div class="page-intro-row">
         <h1>Flag Vault</h1>
         <div class="vault-intro-actions">
+          <a class="btn-ghost btn-sm pgp-jump-link" href="#pgp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="5.5" /><path d="m21 2-9.6 9.6" /><path d="m15.5 7.5 3 3L22 7l-3-3" /></svg><span>PGP Encrypt &darr;</span></a>
           <span class="attestation-pill" data-attestation-pill>0 UNLOCKED</span>
           <button type="button" class="btn-ghost btn-sm" data-vault-reset hidden>Lock all</button>
         </div>
       </div>
       <p class="page-lead">
-        An interactive enclave built into this static site. Start with <strong>Who am I?</strong>—multiple answers exist, unlocking hidden blog posts, friend-link portals, or secret replies.
+        An interactive enclave built into this static site. Try <strong>Who am I?</strong> to unlock hidden posts, friend links, or replies—or jump to <a href="#pgp">Public-Key Encryption</a> to encrypt arbitrary text or files with my PGP key.
       </p>
     </section>
 
@@ -130,10 +131,339 @@
       <div class="vault-grid" data-vault-hidden-grid></div>
     </section>
 
+    
+    <section id="pgp" class="section">
+      <div class="section-head">
+        <h2 class="section-title">Public-Key Encryption</h2>
+        <span class="section-count">OpenPGP &middot; RSA-4096 &middot; Client-side</span>
+      </div>
+      <p class="section-lead">
+        Encrypt arbitrary text or files locally in your browser using my PGP public key, then copy the ciphertext, download the encrypted file, or send it directly to <a href="mailto:rogerwangabc@sjtu.edu.cn">rogerwangabc@sjtu.edu.cn</a>. Nothing is uploaded—encryption runs strictly on your device.
+      </p>
+
+      <article class="vault-card pgp-card" data-pgp-tool>
+        <div class="vault-card-head">
+          <div class="vault-slot-meta">
+            <span class="vault-slot-hex">PGP</span>
+            <h3 class="vault-slot-label">Encrypt for Yuetian Wang</h3>
+            <span class="vault-cat-label">RSA-4096 &middot; Subkey BBAC5A408F40E3A3</span>
+          </div>
+          <span class="vault-state-badge" data-pgp-key-badge>LOADING KEY…</span>
+        </div>
+
+        <div class="pgp-key-strip">
+          <div class="pgp-key-meta">
+            <div class="pgp-fp-row">
+              <span class="pgp-meta-label">Fingerprint</span>
+              <code class="pgp-fp-value">BD65 0BA9 DA37 8C51 D209  D453 5F07 5D23 606B 724F</code>
+            </div>
+            <p class="pgp-key-submeta">
+              Key ID <code>5F075D23606B724F</code>
+              <span aria-hidden="true">&middot;</span>
+              UID <span>Roger W (RSA-4096 Git Signing 2026-12-03) &lt;rogerwangabc2@gmail.com&gt;</span>
+              <span aria-hidden="true">&middot;</span>
+              Expires <code>2028-12-02</code>
+            </p>
+          </div>
+          <div class="pgp-key-actions">
+            <button
+              type="button"
+              class="btn-ghost btn-sm pgp-inline-btn"
+              data-copy="BD650BA9DA378C51D209D4535F075D23606B724F"
+              title="Copy 40-character PGP fingerprint"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" /><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" /></svg>
+              <span data-copy-label>Copy Fingerprint</span>
+            </button>
+            <a
+              class="btn-ghost btn-sm pgp-inline-btn"
+              href="../pgp.asc"
+              download="yuetian-wang-pgp.asc"
+              title="Download ASCII-armored PGP public key"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" y1="15" x2="12" y2="3" /></svg>
+              <span>pgp.asc</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="pgp-tabs" role="tablist" aria-label="Encryption input mode">
+          <button
+            type="button"
+            class="filter-pill active"
+            role="tab"
+            id="pgp-tab-text"
+            aria-selected="true"
+            aria-controls="pgp-panel-text"
+            data-pgp-tab="text"
+          >
+            Encrypt Text
+          </button>
+          <button
+            type="button"
+            class="filter-pill"
+            role="tab"
+            id="pgp-tab-file"
+            aria-selected="false"
+            aria-controls="pgp-panel-file"
+            data-pgp-tab="file"
+          >
+            Encrypt File
+          </button>
+        </div>
+
+        <div id="pgp-panel-text" class="pgp-panel" role="tabpanel" aria-labelledby="pgp-tab-text" data-pgp-panel="text">
+          <div class="pgp-field-head">
+            <label class="pgp-field-label" for="pgp-plaintext">Plaintext message</label>
+            <span class="pgp-byte-counter" data-pgp-text-counter>0 bytes</span>
+          </div>
+          <textarea
+            id="pgp-plaintext"
+            class="pgp-textarea"
+            rows="6"
+            placeholder="Paste or type any message, note, credentials, or arbitrary text to encrypt…"
+            spellcheck="false"
+            data-pgp-text-input
+          ></textarea>
+          <div class="pgp-action-row">
+            <button type="button" class="btn-primary" data-pgp-encrypt-text>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg>
+              <span>Encrypt Message</span>
+            </button>
+            <button type="button" class="btn-ghost btn-sm" data-pgp-clear-text>Clear</button>
+            <span class="pgp-shortcut-hint">Shortcut: <kbd>Ctrl</kbd> / <kbd>&#8984;</kbd> + <kbd>Enter</kbd></span>
+          </div>
+        </div>
+
+        <div id="pgp-panel-file" class="pgp-panel" role="tabpanel" aria-labelledby="pgp-tab-file" data-pgp-panel="file" hidden>
+          <div class="pgp-dropzone" data-pgp-dropzone tabindex="0" role="button" aria-label="Choose or drop a file to encrypt">
+            <input type="file" id="pgp-file-input" class="sr-only" data-pgp-file-input />
+            <div class="pgp-dropzone-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="17 8 12 3 7 8" /><line x1="12" y1="3" x2="12" y2="15" /></svg></div>
+            <p class="pgp-dropzone-title">Drop any file here, or <span class="pgp-dropzone-browse">click to browse</span></p>
+            <p class="pgp-dropzone-sub">Any binary or text file (PDF, ZIP, image, document) &middot; encrypted locally in memory (recommended &le; 50 MB)</p>
+          </div>
+
+          <div class="pgp-selected-file" data-pgp-file-info hidden>
+            <div class="pgp-selected-file-meta">
+              <span class="discovery-kind">Selected</span>
+              <span class="pgp-selected-file-name" data-pgp-file-name></span>
+              <span class="pgp-selected-file-size" data-pgp-file-size></span>
+            </div>
+            <button type="button" class="btn-ghost btn-sm" data-pgp-remove-file>Remove</button>
+          </div>
+
+          <div class="pgp-format-row" role="radiogroup" aria-label="Encrypted file format">
+            <span class="pgp-meta-label">Output format</span>
+            <label class="pgp-radio-pill">
+              <input type="radio" name="pgp-file-format" value="binary" checked data-pgp-file-format />
+              <span>Binary <code>.pgp</code> (compact)</span>
+            </label>
+            <label class="pgp-radio-pill">
+              <input type="radio" name="pgp-file-format" value="armored" data-pgp-file-format />
+              <span>ASCII Armor <code>.asc</code> (text-safe)</span>
+            </label>
+          </div>
+
+          <div class="pgp-action-row">
+            <button type="button" class="btn-primary" data-pgp-encrypt-file disabled>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg>
+              <span>Encrypt File</span>
+            </button>
+            <button type="button" class="btn-ghost btn-sm" data-pgp-clear-file hidden>Clear</button>
+          </div>
+        </div>
+
+        <p class="vault-status pgp-status" data-pgp-status role="status" aria-live="polite"></p>
+
+        <div class="pgp-output" data-pgp-output hidden>
+          <div class="pgp-output-head">
+            <div class="pgp-output-meta">
+              <span class="mini-badge mini-badge-success" data-pgp-output-badge>ENCRYPTED</span>
+              <code class="pgp-output-filename" data-pgp-output-filename></code>
+              <span class="pgp-output-stats" data-pgp-output-stats></span>
+            </div>
+            <button type="button" class="btn-ghost btn-sm" data-pgp-reset-output>Reset</button>
+          </div>
+
+          <textarea
+            class="pgp-textarea pgp-output-textarea"
+            rows="9"
+            readonly
+            aria-label="Encrypted PGP output"
+            data-pgp-output-text
+            hidden
+          ></textarea>
+
+          <div class="pgp-binary-box" data-pgp-output-binary hidden>
+            <p class="pgp-binary-title" data-pgp-binary-summary></p>
+            <p class="pgp-binary-sub">Decryptable locally by the recipient with <code>gpg -d &lt;file&gt;</code>. Original filename is sealed inside the encrypted OpenPGP literal packet.</p>
+          </div>
+
+          <div class="pgp-output-actions">
+            <button type="button" class="btn-primary btn-sm" data-pgp-copy-output hidden>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" /><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" /></svg>
+              <span data-pgp-copy-label>Copy Ciphertext</span>
+            </button>
+            <button type="button" class="btn-primary btn-sm" data-pgp-download-output>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" y1="15" x2="12" y2="3" /></svg>
+              <span data-pgp-download-label>Download</span>
+            </button>
+            <a class="btn-ghost btn-sm" href="mailto:rogerwangabc@sjtu.edu.cn" data-pgp-mailto>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2" /><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" /></svg>
+              <span>Send via Email</span>
+            </a>
+          </div>
+          <p class="pgp-mailto-note" data-pgp-mailto-note hidden></p>
+        </div>
+
+        <details class="vault-hint pgp-cli-details">
+          <summary>Prefer zero web trust? Verify &amp; encrypt locally with GnuPG CLI</summary>
+          <div class="pgp-cli-body">
+            <div class="pgp-cli-block-head">
+              <span class="pgp-meta-label">Local GnuPG commands</span>
+              <button type="button" class="btn-ghost btn-sm pgp-inline-btn" data-copy="# 1. Fetch &amp; import public key
+curl -sL https://rogerflowey.github.io/pgp.asc | gpg --import
+
+# 2. Verify fingerprint
+gpg --fingerprint BD650BA9DA378C51D209D4535F075D23606B724F
+
+# 3. Encrypt a text message (ASCII armor) or any file
+gpg --encrypt --armor -r BD650BA9DA378C51D209D4535F075D23606B724F message.txt
+gpg --encrypt -r BD650BA9DA378C51D209D4535F075D23606B724F attachment.pdf">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" /><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" /></svg>
+                <span data-copy-label>Copy CLI</span>
+              </button>
+            </div>
+            <pre class="code-block pgp-code-block"><code># 1. Fetch &amp; import public key
+curl -sL https://rogerflowey.github.io/pgp.asc | gpg --import
+
+# 2. Verify fingerprint
+gpg --fingerprint BD650BA9DA378C51D209D4535F075D23606B724F
+
+# 3. Encrypt a text message (ASCII armor) or any file
+gpg --encrypt --armor -r BD650BA9DA378C51D209D4535F075D23606B724F message.txt
+gpg --encrypt -r BD650BA9DA378C51D209D4535F075D23606B724F attachment.pdf</code></pre>
+
+            <div class="pgp-cli-block-head">
+              <span class="pgp-meta-label">ASCII-armored public key</span>
+              <button type="button" class="btn-ghost btn-sm pgp-inline-btn" data-copy="-----BEGIN PGP PUBLIC KEY BLOCK-----
+
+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
+=rX2V
+-----END PGP PUBLIC KEY BLOCK-----
+">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" /><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" /></svg>
+                <span data-copy-label>Copy Public Key</span>
+              </button>
+            </div>
+            <pre class="code-block pgp-code-block pgp-armor-preview"><code>-----BEGIN PGP PUBLIC KEY BLOCK-----
+
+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
+=rX2V
+-----END PGP PUBLIC KEY BLOCK-----</code></pre>
+          </div>
+        </details>
+      </article>
+    </section>
+
     <section class="section vault-note-section">
       <div class="vault-footnote">
-        <p><strong>Have a private key?</strong> Hidden answers never show a placeholder card—enter them in the prompt above and matching replies, blog posts, or links will decrypt automatically.</p>
-        <p class="vault-footnote-sub">Crypto details: each guess derives a 256-bit master secret via <code>PBKDF2-HMAC-SHA256</code> (100,000 iterations), performs an O(1) domain-separated tag match, unwraps a per-entry 256-bit DEK, and decrypts the payload via <code>AES-256-GCM</code> in Web Crypto.</p>
+        <p><strong>Have a private key?</strong> Hidden Flag Vault answers never show a placeholder card—enter them in the prompt above and matching replies, blog posts, or links will decrypt automatically.</p>
+        <p class="vault-footnote-sub">Crypto details: Flag Vault derives a 256-bit secret via <code>PBKDF2-HMAC-SHA256</code> (100,000 iterations), unwraps a per-entry DEK, and decrypts via <code>AES-256-GCM</code> in Web Crypto. Public-Key Encryption uses self-hosted <code>OpenPGP.js v6.3.3</code> (<code>RSA-4096</code> + <code>AES-256</code>) with zero third-party CDNs or network transmission.</p>
       </div>
     </section>
   
@@ -147,6 +477,8 @@
         <a href="../feed.xml">Atom Feed</a>
         <span class="footer-sep" aria-hidden="true">&middot;</span>
         <a href="../vault/">Flag Vault</a>
+        <span class="footer-sep" aria-hidden="true">&middot;</span>
+        <a href="../vault/#pgp">PGP Encrypt</a>
       </div>
       <span>Last updated December 2026</span>
     </div>
@@ -171,5 +503,8 @@
   </div>
   <script src="../assets/vault-data.js"></script>
   <script src="../assets/site.js"></script>
-</body>
+  <script src="../assets/pgp-data.js"></script>
+  <script src="../assets/vendor/openpgp.min.js"></script>
+  <script src="../assets/pgp.js"></script>
+  </body>
 </html>

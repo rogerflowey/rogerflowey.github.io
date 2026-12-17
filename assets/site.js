@@ -122,19 +122,21 @@
     });
   }
 
-  // ---- Copy Email Button ----
+  // ---- Copy Buttons ----
   document.querySelectorAll("[data-copy]").forEach(function (btn) {
     btn.addEventListener("click", function () {
       var value = btn.getAttribute("data-copy");
       var label = btn.querySelector("[data-copy-label]");
       if (!value) return;
+      var origLabel = btn.dataset.origLabel || (label ? label.textContent : "Copy");
+      btn.dataset.origLabel = origLabel;
 
       function markCopied() {
         btn.classList.add("copied");
         if (label) label.textContent = "Copied";
         setTimeout(function () {
           btn.classList.remove("copied");
-          if (label) label.textContent = "Copy";
+          if (label) label.textContent = origLabel;
         }, 1600);
       }
 
